@@ -57,11 +57,43 @@ final class RespiteUITests: XCTestCase {
         }
     }
 
-    /// About window via chip versi "1.2" di sidebar (menu bar API XCUITest
+    /// "SSD Life" di sidebar → halaman selesai membaca SMART (sehat atau
+    /// "tidak bisa dibaca" di VM — dua-duanya bukan loading terus).
+    func testSSDLifePage() throws {
+        let app = launchAndWait()
+        let row = app.staticTexts["SSD Life"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 8), "SSD Life di sidebar")
+        row.click()
+
+        let result = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label CONTAINS 'life left' OR value CONTAINS 'life left' OR label CONTAINS 'be read' OR value CONTAINS 'be read'"
+        )).firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 10), "hasil kondisi SSD tampil")
+
+        let shot = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+        shot.name = "ssd-life"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    /// Tanpa catatan → kartu mulai. Folder catatan dialihkan supaya tidak
+    /// membaca / menulis catatan asli user; pengukuran tidak dijalankan.
+    func testDiskGrowthPage() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-app.respite.diskGrowth.directory", "/tmp/respite-uitest-\(UUID().uuidString)"]
+        app.launch()
+        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 20))
+        let row = app.staticTexts["Why Is My Disk Full?"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 8), "menu di sidebar")
+        row.click()
+        XCTAssertTrue(app.buttons["Measure Now"].waitForExistence(timeout: 8), "kartu mulai")
+    }
+
+    /// About window via chip versi "1.4" di sidebar (menu bar API XCUITest
     /// di macOS ini flaky — jalur chip mengetes flow yang sama).
     func testAboutWindow() throws {
         let app = launchAndWait()
-        let chip = app.buttons["1.2"].firstMatch
+        let chip = app.buttons["1.4"].firstMatch
         XCTAssertTrue(chip.waitForExistence(timeout: 8), "chip versi di sidebar")
         chip.click()
 

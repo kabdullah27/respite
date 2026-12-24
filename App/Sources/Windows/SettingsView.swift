@@ -512,6 +512,7 @@ private struct HistorySettingsView: View {
         case "startup-add": return NSLocalizedString("Ditambahkan ke Aplikasi Saat Login", comment: "")
         case "startup-remove": return NSLocalizedString("Dihapus dari Aplikasi Saat Login", comment: "")
         case "startup-toggle": return NSLocalizedString("Aplikasi Saat Login diubah", comment: "")
+        case "dns-flush": return NSLocalizedString("Cache DNS dibersihkan", comment: "")
         default: return actionType
         }
     }

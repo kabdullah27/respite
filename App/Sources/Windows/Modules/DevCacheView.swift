@@ -42,6 +42,7 @@ struct DevCacheView: View {
                         format: NSLocalizedString("%@ dipindahkan ke Trash", comment: ""),
                         ByteFormat.string(from: bytes)
                     ),
+                    message: NSLocalizedString("Ruang disk baru benar-benar kosong setelah Trash dikosongkan. Berubah pikiran? Buka Trash lalu pilih \"Kembalikan\".", comment: ""),
                     failed: model.failedItems,
                     onRescan: { model.startScan() }
                 )
@@ -64,9 +65,24 @@ struct DevCacheView: View {
                 model.performClean()
             }
         } message: {
-            Text(NSLocalizedString("Semua ini akan dibuat ulang otomatis saat dibutuhkan (mis. saat build atau install berikutnya).", comment: "")
-                 + " " + ToolConfirm.message)
+            Text(confirmMessage)
         }
+    }
+
+    /// Filestore Odoo & virtualenv tidak "dibuat ulang otomatis" — bilang jujur.
+    private var confirmMessage: String {
+        let kinds = Set(model.targets.filter { model.selected.contains($0.id) }.map(\.kind))
+        var parts: [String] = []
+        if kinds.contains(.odooFilestore) {
+            parts.append(NSLocalizedString("Filestore Odoo yang dipilih berisi lampiran database yang sudah dihapus — tidak dibuat ulang.", comment: ""))
+        }
+        if kinds.contains(.pythonVenv) {
+            parts.append(NSLocalizedString("Virtualenv yang dipilih perlu dipasang ulang (pip install) kalau project dipakai lagi.", comment: ""))
+        }
+        if parts.isEmpty || kinds.contains(where: { $0 != .odooFilestore && $0 != .pythonVenv }) {
+            parts.insert(NSLocalizedString("Cache dan hasil build dibuat ulang otomatis saat dibutuhkan (mis. saat build atau install berikutnya).", comment: ""), at: 0)
+        }
+        return (parts + [ToolConfirm.message]).joined(separator: " ")
     }
 
     // MARK: 1. Mulai
@@ -76,7 +92,7 @@ struct DevCacheView: View {
             headline: NSLocalizedString("Bersihkan sisa build dan cache alat developer", comment: ""),
             points: [
                 NSLocalizedString("Hanya cache yang bisa dibuat ulang otomatis — kode proyekmu tidak disentuh.", comment: ""),
-                NSLocalizedString("node_modules hanya dicari di folder proyek yang kamu pilih.", comment: ""),
+                NSLocalizedString("node_modules, target/ Rust, dan virtualenv Python hanya dicari di folder proyek yang kamu pilih.", comment: ""),
                 NSLocalizedString("Semua dipindah ke Trash, jadi masih bisa dikembalikan.", comment: ""),
             ],
             action: { model.startScan() }
@@ -114,6 +130,10 @@ struct DevCacheView: View {
         case .composer: return "Composer"
         case .go: return "Go"
         case .rust: return "Rust"
+        case .python: return "Python"
+        case .flutter: return "Flutter"
+        case .gradle: return "Gradle / Maven"
+        case .odoo: return "Odoo"
         }
     }
 
@@ -130,7 +150,7 @@ struct DevCacheView: View {
             }
             .controlSize(.small)
             Text(model.nodeRoots.isEmpty
-                 ? NSLocalizedString("Belum ada — node_modules tidak dicari", comment: "")
+                 ? NSLocalizedString("Belum ada — node_modules & target/ Rust tidak dicari", comment: "")
                  : model.nodeRoots.map(\.lastPathComponent).joined(separator: ", ")
             )
             .font(.caption)
@@ -153,7 +173,7 @@ struct DevCacheView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = true
-        panel.message = NSLocalizedString("Pilih folder tempat project JavaScript/TypeScript kamu berada — Respite mencari node_modules di dalamnya (maksimal 4 level).", comment: "")
+        panel.message = NSLocalizedString("Pilih folder tempat project kamu berada — Respite mencari node_modules dan folder target/ Rust di dalamnya.", comment: "")
         panel.begin { response in
             guard response == .OK, !panel.urls.isEmpty else { return }
             model.addNodeRoots(panel.urls)
@@ -203,7 +223,9 @@ struct DevCacheView: View {
             ToolDetails {
                 Text(NSLocalizedString("Docker belum bisa dibersihkan dari sini — pembersihannya butuh perintah docker dan akan menyusul.", comment: ""))
                     .fixedSize(horizontal: false, vertical: true)
-                Text(NSLocalizedString("Model AI (Ollama, LM Studio) dan toolchain di ~/.cargo/bin tidak pernah disentuh.", comment: ""))
+                Text(NSLocalizedString("Model AI (Ollama, LM Studio) dan ~/.cargo/bin tidak pernah disentuh. Toolchain Rust yang tidak dipakai ditampilkan tapi tidak pernah dicentang otomatis.", comment: ""))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(NSLocalizedString("Rust: build lama = salinan dependensi yang sudah digantikan versi lebih baru dan lebih tua dari sesi build terakhir. Build terbaru tidak disentuh, jadi kompilasi berikutnya tetap cepat. Respite tidak membersihkan project yang sedang di-build Cargo.", comment: ""))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -214,12 +236,9 @@ struct DevCacheView: View {
             ForEach(items) { target in
                 ToolResultRow(
                     title: target.title,
-                    subtitle: String(
-                        format: NSLocalizedString("terakhir diubah %@", comment: ""),
-                        FriendlyDate.string(target.lastModified)
-                    ),
+                    subtitle: subtitle(target),
                     size: target.sizeBytes,
-                    badge: target.isSelectedByDefault ? nil : NSLocalizedString("Baru dipakai", comment: ""),
+                    badge: badge(target),
                     isOn: Binding(
                         get: { model.selected.contains(target.id) },
                         set: { isChecked in
@@ -265,6 +284,40 @@ struct DevCacheView: View {
         }
     }
 
+    private func subtitle(_ target: DevCacheTarget) -> String {
+        switch target.kind {
+        case .rustOldBuilds:
+            return String(
+                format: NSLocalizedString("%d item lama · build terakhir %@", comment: ""),
+                target.partialItems.count,
+                FriendlyDate.string(target.lastModified)
+            )
+        case .rustTarget:
+            return String(
+                format: NSLocalizedString("terakhir di-build %@", comment: ""),
+                FriendlyDate.string(target.lastModified)
+            )
+        case .rustToolchain:
+            return NSLocalizedString("tidak dipakai project mana pun", comment: "")
+        case .odooFilestore:
+            return NSLocalizedString("databasenya sudah tidak ada", comment: "")
+        default:
+            return String(
+                format: NSLocalizedString("terakhir diubah %@", comment: ""),
+                FriendlyDate.string(target.lastModified)
+            )
+        }
+    }
+
+    private func badge(_ target: DevCacheTarget) -> String? {
+        guard !target.isSelectedByDefault else { return nil }
+        switch target.kind {
+        case .rustTarget: return NSLocalizedString("Masih dipakai", comment: "")
+        case .rustToolchain, .pythonVenv: return NSLocalizedString("Cek dulu", comment: "")
+        default: return NSLocalizedString("Baru dipakai", comment: "")
+        }
+    }
+
     private func excludeTarget(_ target: DevCacheTarget) {
         var whitelist = UserWhitelist.load()
         whitelist.add(target.url.path)
@@ -285,6 +338,21 @@ struct DevCacheView: View {
         case .goModCache: return NSLocalizedString("Cache modul Go", comment: "")
         case .cargoRegistry: return NSLocalizedString("Registry Cargo (Rust)", comment: "")
         case .cargoGitCache: return NSLocalizedString("Dependensi git Cargo", comment: "")
+        case .rustOldBuilds: return NSLocalizedString("Build Rust lama", comment: "")
+        case .rustTarget: return NSLocalizedString("Folder target/ Rust", comment: "")
+        case .rustToolchain: return NSLocalizedString("Toolchain Rust tidak terpakai", comment: "")
+        case .gradleCache: return NSLocalizedString("Cache Gradle", comment: "")
+        case .gradleWrapper: return NSLocalizedString("Versi Gradle yang diunduh", comment: "")
+        case .mavenRepo: return NSLocalizedString("Repository Maven", comment: "")
+        case .npmCache: return NSLocalizedString("Cache npm", comment: "")
+        case .yarnCache: return NSLocalizedString("Cache Yarn", comment: "")
+        case .bunCache: return NSLocalizedString("Cache Bun", comment: "")
+        case .pubCache: return NSLocalizedString("Cache paket Flutter / Dart", comment: "")
+        case .pipCache: return NSLocalizedString("Cache pip", comment: "")
+        case .uvCache: return NSLocalizedString("Cache uv", comment: "")
+        case .pythonVenv: return NSLocalizedString("Virtualenv Python", comment: "")
+        case .odooSessions: return NSLocalizedString("Sesi login Odoo", comment: "")
+        case .odooFilestore: return NSLocalizedString("Filestore Odoo tanpa database", comment: "")
         case .aiLogs: return NSLocalizedString("Log aplikasi AI", comment: "")
         }
     }
@@ -313,6 +381,36 @@ struct DevCacheView: View {
             return NSLocalizedString("Registry crate Cargo — diunduh ulang saat dibutuhkan. ~/.cargo/bin (toolchain) tidak pernah disentuh.", comment: "")
         case .cargoGitCache:
             return NSLocalizedString("Dependensi git Cargo — di-clone ulang saat dibutuhkan.", comment: "")
+        case .rustOldBuilds:
+            return NSLocalizedString("Salinan dependensi yang sudah digantikan build lebih baru. Build terbaru tetap utuh, jadi kompilasi berikutnya tetap cepat.", comment: "")
+        case .rustTarget:
+            return NSLocalizedString("Seluruh hasil build. Dicentang otomatis hanya kalau project tidak di-build 30 hari — kalau dihapus, build berikutnya mulai dari nol.", comment: "")
+        case .rustToolchain:
+            return NSLocalizedString("Tidak dikunci project mana pun dan bukan toolchain default. Bisa dipasang lagi dengan rustup kalau dibutuhkan.", comment: "")
+        case .gradleCache:
+            return NSLocalizedString("Dependensi & hasil build Gradle — diunduh ulang saat build berikutnya.", comment: "")
+        case .gradleWrapper:
+            return NSLocalizedString("Tiap versi Gradle terpisah. Versi yang tidak dipakai lagi aman dibuang — Gradle mengunduhnya lagi kalau project memintanya.", comment: "")
+        case .mavenRepo:
+            return NSLocalizedString("Dependensi Maven — diunduh ulang saat build berikutnya.", comment: "")
+        case .npmCache:
+            return NSLocalizedString("Cache unduhan npm (bukan node_modules) — diisi ulang otomatis.", comment: "")
+        case .yarnCache:
+            return NSLocalizedString("Cache unduhan Yarn — diisi ulang otomatis.", comment: "")
+        case .bunCache:
+            return NSLocalizedString("Cache unduhan Bun — diisi ulang otomatis.", comment: "")
+        case .pubCache:
+            return NSLocalizedString("Paket pub yang diunduh — flutter pub get mengunduhnya lagi saat dibutuhkan.", comment: "")
+        case .pipCache:
+            return NSLocalizedString("Cache unduhan pip — diisi ulang otomatis.", comment: "")
+        case .uvCache:
+            return NSLocalizedString("Cache uv — diisi ulang otomatis saat install berikutnya.", comment: "")
+        case .pythonVenv:
+            return NSLocalizedString("Lingkungan Python per project. Tidak pernah dicentang otomatis: bisa berisi paket yang kamu pasang manual. Buat ulang dengan pip install -r requirements.txt.", comment: "")
+        case .odooSessions:
+            return NSLocalizedString("File sesi login Odoo lokal — aman dihapus, kamu hanya perlu login lagi di Odoo lokal.", comment: "")
+        case .odooFilestore:
+            return NSLocalizedString("Lampiran milik database yang sudah dihapus dari PostgreSQL. Respite sudah memastikan databasenya tidak ada lagi.", comment: "")
         case .aiLogs:
             return NSLocalizedString("Log Ollama & LM Studio — aman dihapus. Model AI (GB-an, mahal diunduh ulang) tidak pernah disentuh.", comment: "")
         }

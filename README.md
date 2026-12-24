@@ -32,13 +32,16 @@ Every tool works the same way: a short explanation, one **Start Scan** button, a
 **Check Your Mac**
 
 - **Why Is My Mac Slow?** — a plain-language status, what was found, and a button that takes you straight to the fix.
+- **Why Is My Disk Full?** — shows which folders grew since yesterday, last week, or last month, with a button to the tool that can clean them. Can warn you before the disk fills up. Sizes only, kept on your Mac.
 - **Heavy Apps** — the apps using the most memory and processor power, with Quit and Force Quit, plus "refresh without restarting".
 - **Mac Temperature** and **Battery** — measured, not guessed.
+- **SSD Life** — how much of your SSD's rated life is left, how much has been written to it, and any signs of failure. No password needed.
 - Menu bar with a live health score, memory/storage/processor/temperature at a glance, and one-click **Clean Up Mac**.
 
 **More Tools** (for advanced users, folded away by default)
 
-- **Developer Cache** — Xcode, Homebrew, CocoaPods/SPM, Composer, Go, Cargo, node_modules, and local AI app logs (models are never touched).
+- **Developer Cache** — Xcode, Homebrew, CocoaPods/SPM, Composer, Go, Cargo, Gradle/Maven, npm/Yarn/Bun, pip/uv, node_modules, and local AI app logs (models are never touched). For Rust it tells old builds in `target/` apart from the ones you still use; for Odoo it finds sessions and filestores whose database is gone.
+- **DNS** — see which DNS servers your Mac uses, check the address of a domain, and clear the DNS cache.
 - **Login Apps**, **Delete Permanently**, **Keyboard Lock** (hold key presses behind a full-screen overlay while you wipe the screen), and **Power On Lid Open** (firmware-level, reversible).
 
 **Everywhere**

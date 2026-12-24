@@ -3,7 +3,8 @@ import RespiteCore
 import DesignKit
 
 /// Konfirmasi berlapis buat SEMUA aksi irreversible (guardrails poin 5):
-/// peringatan merah + user harus mengetik "hapus" sebelum tombol aktif.
+/// peringatan merah + Touch ID / password Mac (atau, kalau tidak tersedia,
+/// mengetik "hapus") sebelum benar-benar dihapus.
 /// Dipakai Trash Manager & Shredder.
 struct PermanentDeleteConfirmSheet: View {
     let itemCount: Int
@@ -12,6 +13,31 @@ struct PermanentDeleteConfirmSheet: View {
     let onCancel: () -> Void
 
     @State private var confirmText = ""
+    @State private var isAuthenticating = false
+    @State private var authError: String?
+    /// Ditentukan sekali saat sheet muncul.
+    private let usesOwnerAuth = OwnerAuth.isAvailable
+
+    private func confirmTapped() {
+        guard usesOwnerAuth else {
+            onConfirm()
+            return
+        }
+        isAuthenticating = true
+        authError = nil
+        Task {
+            let outcome = await OwnerAuth.confirm(reason: String(
+                format: NSLocalizedString("menghapus %d item selamanya", comment: "Alasan di dialog Touch ID: \"Respite ingin …\""),
+                itemCount
+            ))
+            isAuthenticating = false
+            switch outcome {
+            case .approved: onConfirm()
+            case .cancelled: break
+            case .failed(let message): authError = message
+            }
+        }
+    }
 
     var body: some View {
         VStack(spacing: DKSpacing.lg) {
@@ -30,31 +56,55 @@ struct PermanentDeleteConfirmSheet: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 380)
 
-            TextField(
-                NSLocalizedString("Ketik \"hapus\" untuk mengonfirmasi", comment: ""),
-                text: $confirmText
-            )
-            .textFieldStyle(.roundedBorder)
-            .frame(maxWidth: 260)
+            if usesOwnerAuth {
+                // Touch ID / password Mac menggantikan mengetik "hapus":
+                // sama-sama butuh tindakan sadar, tapi lebih cepat & aman.
+                Text(OwnerAuth.hasBiometrics
+                     ? NSLocalizedString("Konfirmasi dengan Touch ID atau password Mac kamu.", comment: "")
+                     : NSLocalizedString("Konfirmasi dengan password Mac kamu.", comment: ""))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                if let authError {
+                    Text(authError)
+                        .font(.caption)
+                        .foregroundColor(DKColor.attention)
+                        .multilineTextAlignment(.center)
+                }
+            } else {
+                TextField(
+                    NSLocalizedString("Ketik \"hapus\" untuk mengonfirmasi", comment: ""),
+                    text: $confirmText
+                )
+                .textFieldStyle(.roundedBorder)
+                .frame(maxWidth: 260)
 
-            Text(NSLocalizedString("Ketik kata hapus di kotak di atas supaya tombolnya aktif.", comment: ""))
-                .font(.caption)
-                .foregroundColor(.secondary)
+                Text(NSLocalizedString("Ketik kata hapus di kotak di atas supaya tombolnya aktif.", comment: ""))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
 
             HStack(spacing: DKSpacing.md) {
                 Button(NSLocalizedString("Batal", comment: ""), action: onCancel)
-                Button(NSLocalizedString("Hapus Permanen", comment: ""), role: .destructive) {
-                    onConfirm()
+                    .keyboardShortcut(.cancelAction)
+                Button(role: .destructive) {
+                    confirmTapped()
+                } label: {
+                    if usesOwnerAuth {
+                        Label(NSLocalizedString("Hapus Permanen", comment: ""),
+                              systemImage: OwnerAuth.hasBiometrics ? "touchid" : "lock")
+                    } else {
+                        Text(NSLocalizedString("Hapus Permanen", comment: ""))
+                    }
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(DKColor.irreversible)
                 // Kata konfirmasi ikut bahasa UI ("delete" / "hapus"); "hapus"
                 // tetap diterima di bahasa mana pun.
-                .disabled(!Self.confirmWords.contains(confirmText.trimmedLower))
+                .disabled(isAuthenticating || (!usesOwnerAuth && !Self.confirmWords.contains(confirmText.trimmedLower)))
             }
         }
         .padding(DKSpacing.xl)
-        .frame(width: 440, height: 380)
+        .frame(width: 440)
     }
 }
 

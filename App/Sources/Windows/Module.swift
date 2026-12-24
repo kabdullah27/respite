@@ -31,15 +31,18 @@ enum Module: String, CaseIterable, Identifiable {
     case browserCleaner
     // Cek Kondisi Mac
     case diagnostic
+    case diskGrowth
     case memoryMonitor
     case thermalDetector
     case batteryHealth
+    case ssdHealth
     // Alat Lain (lanjutan)
     case devCacheCleanup
     case startupItems
     case shredder
     case keyboardLock
     case powerLid
+    case dns
     case settings
     case donation
 
@@ -47,11 +50,11 @@ enum Module: String, CaseIterable, Identifiable {
 
     var section: ModuleSection {
         switch self {
-        case .home, .diagnostic, .memoryMonitor, .thermalDetector, .batteryHealth:
+        case .home, .diagnostic, .diskGrowth, .memoryMonitor, .thermalDetector, .batteryHealth, .ssdHealth:
             return .monitoring
         case .smartScan, .largeOldFiles, .duplicateFinder, .similarPhotos, .appUninstaller, .browserCleaner:
             return .cleaning
-        case .devCacheCleanup, .startupItems, .shredder, .keyboardLock, .powerLid:
+        case .devCacheCleanup, .startupItems, .shredder, .keyboardLock, .powerLid, .dns:
             return .misc
         case .settings, .donation:
             return .support
@@ -69,14 +72,17 @@ enum Module: String, CaseIterable, Identifiable {
         case .appUninstaller: return NSLocalizedString("Hapus Aplikasi", comment: "")
         case .browserCleaner: return NSLocalizedString("Data Browser", comment: "")
         case .diagnostic: return NSLocalizedString("Kenapa Mac Lambat?", comment: "")
+        case .diskGrowth: return NSLocalizedString("Kenapa Disk Penuh?", comment: "")
         case .memoryMonitor: return NSLocalizedString("Aplikasi Berat", comment: "")
         case .thermalDetector: return NSLocalizedString("Suhu Mac", comment: "")
         case .batteryHealth: return NSLocalizedString("Baterai", comment: "")
+        case .ssdHealth: return NSLocalizedString("Umur SSD", comment: "")
         case .devCacheCleanup: return NSLocalizedString("Cache Developer", comment: "")
         case .startupItems: return NSLocalizedString("Aplikasi Saat Login", comment: "")
         case .shredder: return NSLocalizedString("Hapus Permanen", comment: "")
         case .keyboardLock: return NSLocalizedString("Kunci Keyboard", comment: "")
         case .powerLid: return NSLocalizedString("Nyala Saat Dibuka", comment: "")
+        case .dns: return NSLocalizedString("DNS", comment: "")
         case .settings: return NSLocalizedString("Pengaturan", comment: "")
         case .donation: return NSLocalizedString("Dukung Respite", comment: "")
         }
@@ -92,14 +98,17 @@ enum Module: String, CaseIterable, Identifiable {
         case .largeOldFiles: return "doc.zipper"
         case .memoryMonitor: return "speedometer"
         case .diagnostic: return "questionmark.circle"
+        case .diskGrowth: return "chart.bar.xaxis"
         case .thermalDetector: return "thermometer.medium"
         case .devCacheCleanup: return "hammer"
         case .shredder: return "flame"
         case .duplicateFinder: return "square.on.square"
         case .similarPhotos: return "photo.on.rectangle"
         case .batteryHealth: return "battery.100"
+        case .ssdHealth: return "internaldrive"
         case .startupItems: return "person.crop.circle.badge.clock"
         case .browserCleaner: return "globe"
+        case .dns: return "network"
         case .settings: return "gearshape"
         case .donation: return "heart"
         }
@@ -124,12 +133,16 @@ enum Module: String, CaseIterable, Identifiable {
             return NSLocalizedString("Hapus cache, riwayat, atau cookie browser kamu.", comment: "")
         case .diagnostic:
             return NSLocalizedString("Lihat apa yang membuat Mac lambat sekarang, dijelaskan dengan bahasa sederhana.", comment: "")
+        case .diskGrowth:
+            return NSLocalizedString("Lihat folder yang ukurannya bertambah sejak kemarin, minggu lalu, atau bulan lalu.", comment: "")
         case .memoryMonitor:
             return NSLocalizedString("Lihat aplikasi yang paling banyak memakai memori dan tenaga prosesor, lalu tutup bila perlu.", comment: "")
         case .thermalDetector:
             return NSLocalizedString("Cek apakah Mac terlalu panas sehingga sengaja diperlambat.", comment: "")
         case .batteryHealth:
             return NSLocalizedString("Cek kondisi baterai: sisa kapasitas dan berapa kali sudah diisi ulang.", comment: "")
+        case .ssdHealth:
+            return NSLocalizedString("Cek sisa umur SSD, jumlah data yang sudah ditulis, dan tanda kerusakan.", comment: "")
         case .devCacheCleanup:
             return NSLocalizedString("Untuk programmer: hapus file build dan unduhan dari Xcode, Homebrew, node_modules, dan sejenisnya.", comment: "")
         case .startupItems:
@@ -140,6 +153,8 @@ enum Module: String, CaseIterable, Identifiable {
             return NSLocalizedString("Matikan keyboard sebentar supaya aman saat dilap atau dibersihkan.", comment: "")
         case .powerLid:
             return NSLocalizedString("Atur apakah Mac langsung menyala saat layarnya dibuka.", comment: "")
+        case .dns:
+            return NSLocalizedString("Lihat server DNS yang dipakai Mac dan bersihkan cache DNS kalau situs tidak bisa dibuka.", comment: "")
         case .settings:
             return NSLocalizedString("Atur bahasa, pengecualian, riwayat, dan pembaruan Respite.", comment: "")
         case .donation:
@@ -159,14 +174,17 @@ enum Module: String, CaseIterable, Identifiable {
         case .largeOldFiles: return .indigo
         case .memoryMonitor: return .blue
         case .diagnostic: return .purple
+        case .diskGrowth: return .orange
         case .thermalDetector: return .orange
         case .devCacheCleanup: return Color(red: 0.55, green: 0.40, blue: 0.20)
         case .shredder: return .red
         case .duplicateFinder: return .purple
         case .similarPhotos: return .pink
         case .batteryHealth: return .green
+        case .ssdHealth: return .indigo
         case .startupItems: return .teal
         case .browserCleaner: return .blue
+        case .dns: return .cyan
         case .settings: return .gray
         case .donation: return .pink
         }
@@ -183,14 +201,17 @@ enum Module: String, CaseIterable, Identifiable {
         case .appUninstaller: return NSLocalizedString("Hapus aplikasi sampai ke sisa-sisanya.", comment: "")
         case .browserCleaner: return NSLocalizedString("Bersihkan cache dan riwayat browser.", comment: "")
         case .diagnostic: return NSLocalizedString("Cari tahu penyebab Mac lambat.", comment: "")
+        case .diskGrowth: return NSLocalizedString("Cari tahu apa yang memenuhi disk.", comment: "")
         case .memoryMonitor: return NSLocalizedString("Lihat dan tutup aplikasi yang berat.", comment: "")
         case .thermalDetector: return NSLocalizedString("Cek apakah Mac kepanasan.", comment: "")
         case .batteryHealth: return NSLocalizedString("Cek kesehatan baterai.", comment: "")
+        case .ssdHealth: return NSLocalizedString("Cek sisa umur penyimpanan.", comment: "")
         case .devCacheCleanup: return NSLocalizedString("Bersihkan file build untuk programmer.", comment: "")
         case .startupItems: return NSLocalizedString("Atur aplikasi yang jalan saat login.", comment: "")
         case .shredder: return NSLocalizedString("Hapus file rahasia selamanya.", comment: "")
         case .keyboardLock: return NSLocalizedString("Kunci keyboard saat dibersihkan.", comment: "")
         case .powerLid: return NSLocalizedString("Atur Mac menyala saat dibuka.", comment: "")
+        case .dns: return NSLocalizedString("Lihat server DNS & bersihkan cache DNS.", comment: "")
         case .settings: return NSLocalizedString("Atur Respite sesuai keinginanmu.", comment: "")
         case .donation: return NSLocalizedString("Dukung pengembangan Respite.", comment: "")
         }
