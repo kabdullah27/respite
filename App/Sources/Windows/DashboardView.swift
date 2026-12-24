@@ -42,6 +42,14 @@ struct DashboardView: View {
     @Environment(\.openWindow) private var openWindow
     @State private var fdaGranted: Bool? = FullDiskAccess.likelyGranted()
     @State private var fdaRefreshAttempts = 0
+    @State private var showRegrantSteps = false
+    /// Build terakhir yang PERNAH punya izin. App ditandatangani ad-hoc →
+    /// macOS mengikat izin ke build persis; setelah update izin lama tidak
+    /// berlaku lagi walau di Pengaturan masih tampil menyala.
+    private static let fdaGrantedBuildKey = "app.respite.fda.grantedBuild"
+    private static var currentBuild: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+    }
 
     private static let onboardingDoneKey = "app.respite.onboardingCompleted"
 
@@ -139,6 +147,7 @@ struct DashboardView: View {
         .frame(minWidth: 860, minHeight: 560)
         .onAppear {
             if selectedModule == nil { selectedModule = .home }
+            updateFDA()
             // Tangkap action openWindow resmi buat dipanggil dari menu bar
             // (AppKit) saat window lagi nggak ada.
             MainWindowOpener.open = { openWindow(id: "main") }
@@ -165,7 +174,7 @@ struct DashboardView: View {
         // Balik dari System Settings setelah ngasih FDA → cek ulang otomatis,
         // biar tombol refresh nggak jadi satu-satunya jalan.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            fdaGranted = FullDiskAccess.likelyGranted()
+            updateFDA()
         }
     }
 
@@ -205,7 +214,11 @@ struct DashboardView: View {
                 icon: "gearshape",
                 help: NSLocalizedString("Buka Pengaturan Sistem untuk memberi izin", comment: "")
             ) {
-                NSWorkspace.shared.open(Self.fdaPaneURL)
+                if needsRegrantAfterUpdate {
+                    showRegrantSteps = true
+                } else {
+                    NSWorkspace.shared.open(Self.fdaPaneURL)
+                }
             }
             .layoutPriority(1)
             statusIconButton(
@@ -224,6 +237,21 @@ struct DashboardView: View {
                 .stroke(Color.primary.opacity(0.08), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: DKRadius.card))
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if needsRegrantAfterUpdate { showRegrantSteps = true }
+        }
+        .alert(
+            NSLocalizedString("Pasang ulang izin akses file", comment: ""),
+            isPresented: $showRegrantSteps
+        ) {
+            Button(NSLocalizedString("Buka Pengaturan", comment: "")) {
+                NSWorkspace.shared.open(Self.fdaPaneURL)
+            }
+            Button(NSLocalizedString("Nanti", comment: ""), role: .cancel) {}
+        } message: {
+            Text(NSLocalizedString("Setiap kali Respite diperbarui, macOS menganggapnya aplikasi baru, jadi izin lama tidak berlaku lagi walau di Pengaturan masih menyala.\n\n1. Di Full Disk Access, pilih Respite lalu klik tombol − untuk menghapusnya.\n2. Klik +, pilih Respite di folder Applications.\n3. Buka ulang Respite.", comment: ""))
+        }
     }
 
     private func statusIconButton(icon: String, help: String, action: @escaping () -> Void) -> some View {
@@ -240,8 +268,23 @@ struct DashboardView: View {
     }
 
     private func refreshFDA() {
-        fdaGranted = FullDiskAccess.likelyGranted()
+        updateFDA()
         fdaRefreshAttempts += 1
+    }
+
+    private func updateFDA() {
+        fdaGranted = FullDiskAccess.likelyGranted()
+        if fdaGranted == true {
+            UserDefaults.standard.set(Self.currentBuild, forKey: Self.fdaGrantedBuildKey)
+        }
+    }
+
+    /// Dulu sudah diizinkan, tapi untuk build sebelumnya → izin perlu
+    /// dipasang ulang (hapus & tambah lagi Respite di Full Disk Access).
+    private var needsRegrantAfterUpdate: Bool {
+        guard fdaGranted == .some(false),
+              let granted = UserDefaults.standard.string(forKey: Self.fdaGrantedBuildKey) else { return false }
+        return granted != Self.currentBuild
     }
 
     private var showRelaunchHint: Bool {
@@ -253,6 +296,9 @@ struct DashboardView: View {
     private var displayCaption: String {
         // Hint sengaja PENDEK + lineLimit(2) di Text-nya: tinggi kartu harus
         // identik sebelum & sesudah klik refresh, sekecil apa pun window-nya.
+        if needsRegrantAfterUpdate {
+            return NSLocalizedString("Respite diperbarui — pasang ulang izinnya", comment: "")
+        }
         if showRelaunchHint {
             return NSLocalizedString("Sudah diizinkan? Buka ulang Respite.", comment: "")
         }
@@ -369,6 +415,8 @@ private struct ModuleDetailView: View {
                     SimilarPhotosView()
                 case .batteryHealth:
                     BatteryHealthView(model: model)
+                case .ssdHealth:
+                    SSDHealthView()
                 case .startupItems:
                     StartupItemsView()
                 case .browserCleaner:
@@ -379,6 +427,8 @@ private struct ModuleDetailView: View {
                     KeyboardLockView()
                 case .powerLid:
                     PowerLidView()
+                case .dns:
+                    DNSView()
                 case .settings:
                     SettingsView(embedded: true)
                 case .donation:

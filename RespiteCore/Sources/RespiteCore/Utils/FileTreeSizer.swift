@@ -46,4 +46,37 @@ public enum FileTreeSizer {
         }
         return (total, latest)
     }
+
+    /// Ruang disk yang BENAR-BENAR terpakai: ukuran teralokasi, dan file
+    /// hard-link (beberapa path → data sama, umum di `target/` Cargo) hanya
+    /// dihitung sekali. Lebih jujur untuk angka "ruang yang dibebaskan".
+    public static func allocatedSize(of url: URL) -> Int64 {
+        var seen = Set<Data>()
+        return allocatedSize(of: url, seen: &seen)
+    }
+
+    static func allocatedSize(of url: URL, seen: inout Set<Data>) -> Int64 {
+        let keys: Set<URLResourceKey> = [
+            .totalFileAllocatedSizeKey, .fileAllocatedSizeKey, .isRegularFileKey,
+            .isDirectoryKey, .linkCountKey, .fileResourceIdentifierKey,
+        ]
+        func size(_ item: URL) -> Int64 {
+            guard let values = try? item.resourceValues(forKeys: keys), values.isRegularFile == true else { return 0 }
+            if (values.linkCount ?? 1) > 1, let id = values.fileResourceIdentifier as? Data {
+                guard seen.insert(id).inserted else { return 0 }
+            }
+            return Int64(values.totalFileAllocatedSize ?? values.fileAllocatedSize ?? 0)
+        }
+        guard (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true else {
+            return size(url)
+        }
+        guard let enumerator = FileManager.default.enumerator(
+            at: url, includingPropertiesForKeys: Array(keys), options: []
+        ) else { return 0 }
+        var total: Int64 = 0
+        while let item = enumerator.nextObject() as? URL {
+            total += autoreleasepool { size(item) }
+        }
+        return total
+    }
 }
