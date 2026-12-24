@@ -29,6 +29,7 @@
 		66B892F970BD028B6F9E8534 /* SystemStatsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9101830FA0938AADC9307DD /* SystemStatsModel.swift */; };
 		6F4D77B6F3454B9021A98B1D /* RespiteCore in Frameworks */ = {isa = PBXBuildFile; productRef = 89D5ACE8BA9EAB69F336B144 /* RespiteCore */; };
 		70E490FC35988295F4EDEC44 /* QuickLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8DE27FC752081FE13C320BB /* QuickLook.swift */; };
+		7184DE57D50A39756262836F /* OwnerAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15569EB7F03FA69523E16908 /* OwnerAuth.swift */; };
 		777A8212B6464436F3F59DC9 /* PowerLidView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87E65F9C60011567ACB6DF36 /* PowerLidView.swift */; };
 		78253E84F521B690D81EB180 /* KeyboardLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F418E5A1F5D3A38A657B478 /* KeyboardLock.swift */; };
 		8411AB17A36DF85400DE7CE5 /* UptimeFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8191926DA73CD56D9A1B4437 /* UptimeFormat.swift */; };
@@ -40,12 +41,16 @@
 		A6B80A20C933BED236585889 /* UninstallerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7638F08722B963BE77C58B5E /* UninstallerModel.swift */; };
 		ACADE7860DFD7E68D5E75E21 /* DevCacheModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E551325EB257DD7C54F5FD9 /* DevCacheModel.swift */; };
 		ACCD86DAA844DDB25875A970 /* DevCacheView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF953ACA946A6B543866654 /* DevCacheView.swift */; };
+		B25C41AE1CB429A4F597795B /* DiskGrowthModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6234E5B22BAAF410385F1CE /* DiskGrowthModel.swift */; };
 		C75CB0C75B9DA4F39564521B /* BrowserCleanerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01310EC59B5857C7F0D2487 /* BrowserCleanerModel.swift */; };
 		CD7D2C87CEC397E8FD22D4E6 /* AppUninstallerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3459BA77C7295ED8EB809023 /* AppUninstallerView.swift */; };
+		D59458F4A7C492F22F48821D /* DNSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE81172574FB412C61AE77B /* DNSView.swift */; };
+		D82933B97E4C211389FD6385 /* SSDHealthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1242B3F39B0541BC70B0CE75 /* SSDHealthView.swift */; };
 		D8BE1D31DA8F45D1E6CD772B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2B6DDE2964B7DC076002F3 /* SettingsView.swift */; };
 		D9C235302A908C9A3ABF6C5C /* ToolPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 611A908ADD8CFA4EE54847E5 /* ToolPage.swift */; };
 		DA631F52278FA113E1A0864B /* LargeFilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12438B60A2B9AF0E144BE3AE /* LargeFilesView.swift */; };
 		DD026E7961B688AE59E9969C /* SimilarPhotosModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC18C631D631F9D7FBC80610 /* SimilarPhotosModel.swift */; };
+		E0A09B7706457A701FC47CE2 /* DiskGrowthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB5C72E077A8ABCBF948CAD3 /* DiskGrowthView.swift */; };
 		E6A5CF28E184AC5902EA85AB /* PermanentDeleteConfirmSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638FBCB3DA7015FDA020309F /* PermanentDeleteConfirmSheet.swift */; };
 		E6B041B6A713FB13DC63E84D /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 3A16443CD16C1B253C7C59A3 /* AppIcon.icns */; };
 		E7142A50BD8EAA0473C0E44E /* ThermalDetectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB0E47F294C94066020B108 /* ThermalDetectorView.swift */; };
@@ -72,8 +77,11 @@
 		0A0A5896F2C85DD9797C6434 /* DuplicateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuplicateView.swift; sourceTree = "<group>"; };
 		0EA03BB264D37C23D60DEB68 /* SmartScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartScanView.swift; sourceTree = "<group>"; };
 		0EB8A281830CA39A956B3CF9 /* BatteryHealthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryHealthView.swift; sourceTree = "<group>"; };
+		0EE81172574FB412C61AE77B /* DNSView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DNSView.swift; sourceTree = "<group>"; };
 		0F46B96FF9EA5579192B5B77 /* DonationConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DonationConfig.swift; sourceTree = "<group>"; };
+		1242B3F39B0541BC70B0CE75 /* SSDHealthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSDHealthView.swift; sourceTree = "<group>"; };
 		12438B60A2B9AF0E144BE3AE /* LargeFilesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeFilesView.swift; sourceTree = "<group>"; };
+		15569EB7F03FA69523E16908 /* OwnerAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnerAuth.swift; sourceTree = "<group>"; };
 		22B9C2B1AC0C621EA4E98692 /* DesignKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DesignKit; path = DesignKit; sourceTree = SOURCE_ROOT; };
 		241AA450E100800D41D05AB8 /* StatusBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarController.swift; sourceTree = "<group>"; };
 		29DD06990732CDA0E9F46838 /* scripts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = scripts; sourceTree = SOURCE_ROOT; };
@@ -106,11 +114,13 @@
 		A045F3D361E153D8699A81A5 /* SimilarPhotosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimilarPhotosView.swift; sourceTree = "<group>"; };
 		A134916F63B35E77C19BE0AC /* RespiteCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = RespiteCore; path = RespiteCore; sourceTree = SOURCE_ROOT; };
 		A2D7C63D3A7DFAE71935F8FE /* DuplicateModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuplicateModel.swift; sourceTree = "<group>"; };
+		A6234E5B22BAAF410385F1CE /* DiskGrowthModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskGrowthModel.swift; sourceTree = "<group>"; };
 		AD07815E2B75B7DD14E451B9 /* Respite.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Respite.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AF57CD955B0BAD75A2554FAF /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		B64EB6055CFA75C9BF679CD6 /* DiagnosticView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticView.swift; sourceTree = "<group>"; };
 		C1D353A3A9FE2DC470E548BA /* RespiteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RespiteApp.swift; sourceTree = "<group>"; };
 		C51429290F5AF8E1E3C52296 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
+		CB5C72E077A8ABCBF948CAD3 /* DiskGrowthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskGrowthView.swift; sourceTree = "<group>"; };
 		DC18C631D631F9D7FBC80610 /* SimilarPhotosModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimilarPhotosModel.swift; sourceTree = "<group>"; };
 		E143D24621B16A607580DDB4 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		E6D8D8FDFA0440F5AD84546D /* RespiteUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RespiteUITests.swift; sourceTree = "<group>"; };
@@ -167,6 +177,7 @@
 			children = (
 				0F46B96FF9EA5579192B5B77 /* DonationConfig.swift */,
 				48601E3C6B838EE9DD582CBC /* Notifier.swift */,
+				15569EB7F03FA69523E16908 /* OwnerAuth.swift */,
 				4A7783BE13B4F2EB2656A227 /* PhotoThumbnail.swift */,
 				E8DE27FC752081FE13C320BB /* QuickLook.swift */,
 				8191926DA73CD56D9A1B4437 /* UptimeFormat.swift */,
@@ -222,6 +233,9 @@
 				3E551325EB257DD7C54F5FD9 /* DevCacheModel.swift */,
 				6BF953ACA946A6B543866654 /* DevCacheView.swift */,
 				B64EB6055CFA75C9BF679CD6 /* DiagnosticView.swift */,
+				A6234E5B22BAAF410385F1CE /* DiskGrowthModel.swift */,
+				CB5C72E077A8ABCBF948CAD3 /* DiskGrowthView.swift */,
+				0EE81172574FB412C61AE77B /* DNSView.swift */,
 				A2D7C63D3A7DFAE71935F8FE /* DuplicateModel.swift */,
 				0A0A5896F2C85DD9797C6434 /* DuplicateView.swift */,
 				3384CC61E98E30ECBECA21E8 /* HomeView.swift */,
@@ -236,6 +250,7 @@
 				A045F3D361E153D8699A81A5 /* SimilarPhotosView.swift */,
 				4095DCD9B772112E1E14B0A0 /* SmartScanModel.swift */,
 				0EA03BB264D37C23D60DEB68 /* SmartScanView.swift */,
+				1242B3F39B0541BC70B0CE75 /* SSDHealthView.swift */,
 				8552CA979955FBEB147C4E97 /* StartupItemsView.swift */,
 				4CB0E47F294C94066020B108 /* ThermalDetectorView.swift */,
 				3C80C43FF6ED995983F003BE /* TopProcessesSection.swift */,
@@ -383,10 +398,13 @@
 				396DAF657FDC173460840D26 /* BatteryHealthView.swift in Sources */,
 				C75CB0C75B9DA4F39564521B /* BrowserCleanerModel.swift in Sources */,
 				FD314B6255908B077F13CB3D /* BrowserCleanerView.swift in Sources */,
+				D59458F4A7C492F22F48821D /* DNSView.swift in Sources */,
 				FBE93B344EF9437B5C6BAF1F /* DashboardView.swift in Sources */,
 				ACADE7860DFD7E68D5E75E21 /* DevCacheModel.swift in Sources */,
 				ACCD86DAA844DDB25875A970 /* DevCacheView.swift in Sources */,
 				89CF1EAC8CC55332CAFB789B /* DiagnosticView.swift in Sources */,
+				B25C41AE1CB429A4F597795B /* DiskGrowthModel.swift in Sources */,
+				E0A09B7706457A701FC47CE2 /* DiskGrowthView.swift in Sources */,
 				5E73952ABFAE9B76A2DC776E /* DonationConfig.swift in Sources */,
 				FD29D96942E44E93953EF771 /* DuplicateModel.swift in Sources */,
 				43B95DEC8297DF6FE439294F /* DuplicateView.swift in Sources */,
@@ -400,11 +418,13 @@
 				57EA1DE7AE6F2D9DE3749AD6 /* Module.swift in Sources */,
 				5A53E8FC1FB8F1A6E2E30C77 /* Notifier.swift in Sources */,
 				1A58C1940BE13C37D78312AF /* OnboardingView.swift in Sources */,
+				7184DE57D50A39756262836F /* OwnerAuth.swift in Sources */,
 				E6A5CF28E184AC5902EA85AB /* PermanentDeleteConfirmSheet.swift in Sources */,
 				EDA518D69CB1494B0AF44B3A /* PhotoThumbnail.swift in Sources */,
 				777A8212B6464436F3F59DC9 /* PowerLidView.swift in Sources */,
 				70E490FC35988295F4EDEC44 /* QuickLook.swift in Sources */,
 				5C8E8D8E94DAB4D8E9945E50 /* RespiteApp.swift in Sources */,
+				D82933B97E4C211389FD6385 /* SSDHealthView.swift in Sources */,
 				D8BE1D31DA8F45D1E6CD772B /* SettingsView.swift in Sources */,
 				97984DA5A76AFA2490DC6ED8 /* ShredderView.swift in Sources */,
 				DD026E7961B688AE59E9969C /* SimilarPhotosModel.swift in Sources */,

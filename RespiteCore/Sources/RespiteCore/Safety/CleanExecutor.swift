@@ -129,6 +129,11 @@ public enum CleanExecutor {
     public struct FailedItem: Sendable, Equatable {
         public let url: URL
         public let reason: String
+
+        public init(url: URL, reason: String) {
+            self.url = url
+            self.reason = reason
+        }
     }
 
     /// Item generik buat modul mana pun (Smart Scan pakai ScanResult,

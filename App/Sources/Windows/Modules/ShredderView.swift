@@ -6,7 +6,7 @@ import AppKit
 /// Shredder (PRD §4.1 benchmark, P2): hapus permanen buat file yang user
 /// emang TIDAK mau bisa dipulihkan (dokumen sensitif). Tidak pernah jadi
 /// jalur default — semua modul lain tetap ke Trash. Konfirmasi berlapis
-/// (ketik "hapus") via PermanentDeleteConfirmSheet.
+/// (Touch ID / password Mac) via PermanentDeleteConfirmSheet.
 struct ShredderView: View {
     @State private var items: [TrashEntry] = []
     @State private var showConfirm = false

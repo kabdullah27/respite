@@ -21,13 +21,24 @@ final class DevCacheModel: ObservableObject {
     @Published private(set) var tools: [DevTools.Tool] = []
     @Published private(set) var targets: [DevCacheTarget] = []
     @Published var selected: Set<UUID> = []
-    /// Folder project pilihan user buat pencarian node_modules — persist.
-    @Published var nodeRoots: [URL] = []
+    /// Folder project pilihan user (node_modules + target/ Rust) — disimpan
+    /// supaya tidak perlu dipilih ulang tiap kali.
+    @Published var nodeRoots: [URL] = [] {
+        didSet { UserDefaults.standard.set(nodeRoots.map(\.path), forKey: Self.projectRootsKey) }
+    }
+    static let projectRootsKey = "app.respite.devCache.projectRoots"
     @Published private(set) var failureCount = 0
     @Published private(set) var failedItems: [CleanExecutor.FailedItem] = []
     @Published private(set) var isScanning = false
 
     private var scanTask: Task<Void, Never>?
+
+    init() {
+        let saved = UserDefaults.standard.stringArray(forKey: Self.projectRootsKey) ?? []
+        nodeRoots = saved
+            .filter { FileManager.default.fileExists(atPath: $0) }
+            .map { URL(fileURLWithPath: $0) }
+    }
 
     func detectToolsIfNeeded() {
         guard tools.isEmpty else { return }
@@ -104,16 +115,45 @@ final class DevCacheModel: ObservableObject {
     func performClean() {
         let chosen = targets.filter { selected.contains($0.id) }
         guard !chosen.isEmpty else { return }
-        let outcome = CleanExecutor.move(
-            chosen.map {
-                CleanExecutor.TrashItem(url: $0.url, bytes: $0.sizeBytes, label: $0.title)
-            },
-            module: "Developer Cache"
-        )
-        failureCount = outcome.failed.count
-        failedItems = outcome.failed
-        let cleanedURLs = Set(outcome.cleaned.map(\.url))
-        targets.removeAll { cleanedURLs.contains($0.url) }
+        // Seluruh target/ dicentang → "build lama" di folder yang sama ikut
+        // tercakup; jangan diproses dua kali.
+        let wholeFolders = Set(chosen.filter(\.partialItems.isEmpty).map(\.url.standardizedFileURL))
+        var items: [CleanExecutor.TrashItem] = []
+        var targetForURL: [URL: DevCacheTarget] = [:]
+        var stagingFailures: [CleanExecutor.FailedItem] = []
+        for target in chosen {
+            if target.partialItems.isEmpty {
+                items.append(CleanExecutor.TrashItem(url: target.url, bytes: target.sizeBytes, label: target.title))
+                targetForURL[target.url] = target
+                continue
+            }
+            guard !wholeFolders.contains(target.url.standardizedFileURL) else {
+                targetForURL[target.url] = target
+                continue
+            }
+            // Build lama dikumpulkan ke satu folder dulu → satu entri Trash.
+            do {
+                let staging = try RustBuildCache.stage(target.partialItems, in: target.url)
+                items.append(CleanExecutor.TrashItem(
+                    url: staging,
+                    bytes: target.sizeBytes,
+                    label: target.title + " — " + NSLocalizedString("build lama", comment: "")
+                ))
+                targetForURL[staging] = target
+            } catch {
+                stagingFailures.append(CleanExecutor.FailedItem(url: target.url, reason: error.localizedDescription))
+            }
+        }
+        let outcome = CleanExecutor.move(items, module: "Developer Cache")
+        failedItems = stagingFailures + outcome.failed
+        failureCount = failedItems.count
+        var cleanedIDs = Set(outcome.cleaned.compactMap { targetForURL[$0.url]?.id })
+        // "Build lama" yang tercakup seluruh folder ikut hilang dari daftar.
+        let cleanedFolders = Set(outcome.cleaned.map(\.url.standardizedFileURL))
+        for target in chosen where !target.partialItems.isEmpty && cleanedFolders.contains(target.url.standardizedFileURL) {
+            cleanedIDs.insert(target.id)
+        }
+        targets.removeAll { cleanedIDs.contains($0.id) }
         // Pertahankan pilihan user (minus yang sudah bersih) — reset ke
         // default bakal mencentang lagi item yang sengaja di-uncheck.
         selected.formIntersection(targets.map(\.id))

@@ -35,8 +35,8 @@ targets:
         CFBundleIconFile: AppIcon
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [id, en]
-        CFBundleShortVersionString: "1.2.0"
-        CFBundleVersion: "4"
+        CFBundleShortVersionString: "1.4.0"
+        CFBundleVersion: "12"
         LSMinimumSystemVersion: "13.0"
         NSHighResolutionCapable: true
         CFBundleURLTypes:
