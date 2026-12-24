@@ -10,6 +10,7 @@ struct DashboardView: View {
     @ObservedObject private var largeFiles = LargeFilesModel.shared
     @ObservedObject private var smartScanModel = SmartScanModel.shared
     @ObservedObject private var devCacheModel = DevCacheModel.shared
+    @ObservedObject private var diskGrowthModel = DiskGrowthModel.shared
     @ObservedObject private var duplicateModel = DuplicateModel.shared
     @ObservedObject private var similarModel = SimilarPhotosModel.shared
     @ObservedObject private var uninstallerModel = UninstallerModel.shared
@@ -329,6 +330,7 @@ struct DashboardView: View {
     private var activeScans: [Module] {
         var modules: [Module] = []
         if smartScanModel.isScanning { modules.append(.smartScan) }
+        if diskGrowthModel.isScanning { modules.append(.diskGrowth) }
         if devCacheModel.isScanning { modules.append(.devCacheCleanup) }
         if duplicateModel.isScanning { modules.append(.duplicateFinder) }
         if similarModel.isScanning { modules.append(.similarPhotos) }
@@ -405,6 +407,8 @@ private struct ModuleDetailView: View {
                     MemoryMonitorView(model: model)
                 case .diagnostic:
                     DiagnosticView(model: model)
+                case .diskGrowth:
+                    DiskGrowthView()
                 case .devCacheCleanup:
                     DevCacheView()
                 case .shredder:

@@ -146,6 +146,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Riwayat era "Ringkas" dipindahin ke folder Respite — sekali saja.
         SafetyLedger.migrateLegacyHistory()
+        DiskGrowthModel.shared.startMonitoring()
 
         statusBar = StatusBarController(model: .shared) { module in
             RespiteApp.openMainWindow(to: module)

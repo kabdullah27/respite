@@ -101,6 +101,7 @@
 "Cari file besar yang sudah lama tidak kamu buka." = "Cari file besar yang sudah lama tidak kamu buka.";
 "Cari file yang sama persis tapi tersimpan lebih dari sekali." = "Cari file yang sama persis tapi tersimpan lebih dari sekali.";
 "Cari foto yang hampir sama, misalnya hasil jepret beruntun atau hasil edit." = "Cari foto yang hampir sama, misalnya hasil jepret beruntun atau hasil edit.";
+"Cari tahu apa yang memenuhi disk." = "Cari tahu apa yang memenuhi disk.";
 "Cari tahu penyebab Mac lambat." = "Cari tahu penyebab Mac lambat.";
 "Cek apakah Mac kepanasan." = "Cek apakah Mac kepanasan.";
 "Cek apakah Mac terlalu panas sehingga sengaja diperlambat." = "Cek apakah Mac terlalu panas sehingga sengaja diperlambat.";
@@ -122,12 +123,14 @@
 "Hapus file rahasia selamanya." = "Hapus file rahasia selamanya.";
 "Hapus file rahasia tanpa lewat Trash. Hati-hati: tidak bisa dibatalkan." = "Hapus file rahasia tanpa lewat Trash. Hati-hati: tidak bisa dibatalkan.";
 "Hapus file sementara (cache dan log) yang aman dibuang. Aplikasi akan membuatnya lagi saat perlu." = "Hapus file sementara (cache dan log) yang aman dibuang. Aplikasi akan membuatnya lagi saat perlu.";
+"Kenapa Disk Penuh?" = "Kenapa Disk Penuh?";
 "Kenapa Mac Lambat?" = "Kenapa Mac Lambat?";
 "Kondisi Mac kamu dan cara cepat membersihkannya." = "Kondisi Mac kamu dan cara cepat membersihkannya.";
 "Kunci keyboard saat dibersihkan." = "Kunci keyboard saat dibersihkan.";
 "Lihat apa yang membuat Mac lambat sekarang, dijelaskan dengan bahasa sederhana." = "Lihat apa yang membuat Mac lambat sekarang, dijelaskan dengan bahasa sederhana.";
 "Lihat aplikasi yang paling banyak memakai memori dan tenaga prosesor, lalu tutup bila perlu." = "Lihat aplikasi yang paling banyak memakai memori dan tenaga prosesor, lalu tutup bila perlu.";
 "Lihat dan tutup aplikasi yang berat." = "Lihat dan tutup aplikasi yang berat.";
+"Lihat folder yang ukurannya bertambah sejak kemarin, minggu lalu, atau bulan lalu." = "Lihat folder yang ukurannya bertambah sejak kemarin, minggu lalu, atau bulan lalu.";
 "Lihat server DNS & bersihkan cache DNS." = "Lihat server DNS & bersihkan cache DNS.";
 "Lihat server DNS yang dipakai Mac dan bersihkan cache DNS kalau situs tidak bisa dibuka." = "Lihat server DNS yang dipakai Mac dan bersihkan cache DNS kalau situs tidak bisa dibuka.";
 "Matikan keyboard sebentar supaya aman saat dilap atau dibersihkan." = "Matikan keyboard sebentar supaya aman saat dilap atau dibersihkan.";
@@ -381,6 +384,46 @@
 "Skor kesehatan %d dari 100" = "Skor kesehatan %d dari 100";
 "Tidak ada masalah yang terlihat. Mac kamu berjalan normal." = "Tidak ada masalah yang terlihat. Mac kamu berjalan normal.";
 "Yang kami temukan" = "Yang kami temukan";
+
+/* App/Sources/Windows/Modules/DiskGrowthModel.swift */
+"Disk hampir penuh" = "Disk hampir penuh";
+"Folder utama kamu" = "Folder utama kamu";
+"Sisa %1$@. Yang paling bertambah: %2$@ (+%3$@). Buka Respite → Kenapa Disk Penuh? untuk melihatnya." = "Sisa %1$@. Yang paling bertambah: %2$@ (+%3$@). Buka Respite → Kenapa Disk Penuh? untuk melihatnya.";
+"Sisa %@. Buka Respite → Kenapa Disk Penuh? untuk melihat penyebabnya." = "Sisa %@. Buka Respite → Kenapa Disk Penuh? untuk melihat penyebabnya.";
+
+/* App/Sources/Windows/Modules/DiskGrowthView.swift */
+"%@ folder dicek. Kamu boleh pindah ke alat lain." = "%@ folder dicek. Kamu boleh pindah ke alat lain.";
+"%@ lagi terpakai di luar folder yang diukur: sistem macOS, snapshot Time Machine, dan folder yang tidak bisa dibaca." = "%@ lagi terpakai di luar folder yang diukur: sistem macOS, snapshot Time Machine, dan folder yang tidak bisa dibaca.";
+"%@ lainnya berkurang di luar folder yang diukur, misalnya file sistem atau snapshot Time Machine." = "%@ lainnya berkurang di luar folder yang diukur, misalnya file sistem atau snapshot Time Machine.";
+"%@ lainnya bertambah di luar folder yang diukur, misalnya file sistem atau snapshot Time Machine." = "%@ lainnya bertambah di luar folder yang diukur, misalnya file sistem atau snapshot Time Machine.";
+"%d folder tidak bisa dibaca dan dilewati. Sebagian memang dikunci macOS; sisanya terbuka kalau File Access diizinkan." = "%d folder tidak bisa dibaca dan dilewati. Sebagian memang dikunci macOS; sisanya terbuka kalau File Access diizinkan.";
+"Bandingkan dengan" = "Bandingkan dengan";
+"Berjalan pelan di belakang selama Respite terbuka. Butuh izin File Access, dan berhenti sementara saat Mode Daya Rendah." = "Berjalan pelan di belakang selama Respite terbuka. Butuh izin File Access, dan berhenti sementara saat Mode Daya Rendah.";
+"Buka alat yang bisa membersihkan ini" = "Buka alat yang bisa membersihkan ini";
+"Cari tahu apa yang memenuhi disk" = "Cari tahu apa yang memenuhi disk";
+"Catatan harian disimpan 14 hari, lalu satu per minggu sampai 90 hari. Semuanya hanya di Mac ini." = "Catatan harian disimpan 14 hari, lalu satu per minggu sampai 90 hari. Semuanya hanya di Mac ini.";
+"Catatan pertama tersimpan" = "Catatan pertama tersimpan";
+"Dibandingkan dengan catatan %@." = "Dibandingkan dengan catatan %@.";
+"Folder terbesar saat ini" = "Folder terbesar saat ini";
+"Hanya membaca ukuran. Tidak ada yang dihapus, dan catatannya tetap di Mac kamu." = "Hanya membaca ukuran. Tidak ada yang dihapus, dan catatannya tetap di Mac kamu.";
+"Hasil pertama langsung menunjukkan folder terbesar." = "Hasil pertama langsung menunjukkan folder terbesar.";
+"Ingatkan saya kalau disk hampir penuh" = "Ingatkan saya kalau disk hampir penuh";
+"Izinkan File Access supaya folder seperti Foto, Pesan, dan data aplikasi ikut diukur." = "Izinkan File Access supaya folder seperti Foto, Pesan, dan data aplikasi ikut diukur.";
+"Maksimal satu notifikasi sehari. Tidak ada yang dihapus otomatis." = "Maksimal satu notifikasi sehari. Tidak ada yang dihapus otomatis.";
+"Mengukur folder…" = "Mengukur folder…";
+"Pemakaian disk berkurang %@" = "Pemakaian disk berkurang %@";
+"Pemakaian disk bertambah %@" = "Pemakaian disk bertambah %@";
+"Pemakaian disk hampir tidak berubah" = "Pemakaian disk hampir tidak berubah";
+"Perubahan di bawah 200 MB tidak ditampilkan. Ukuran yang dipakai adalah ruang disk sebenarnya, jadi file iCloud yang belum diunduh tidak dihitung." = "Perubahan di bawah 200 MB tidak ditampilkan. Ukuran yang dipakai adalah ruang disk sebenarnya, jadi file iCloud yang belum diunduh tidak dihitung.";
+"Setelah itu ukurannya dicatat tiap hari, jadi kelihatan apa yang bertambah." = "Setelah itu ukurannya dicatat tiap hari, jadi kelihatan apa yang bertambah.";
+"Terakhir diukur %@" = "Terakhir diukur %@";
+"Ukur lagi" = "Ukur lagi";
+"Ukur lagi besok atau minggu depan untuk melihat apa yang bertambah. Sementara itu, ini folder terbesarnya." = "Ukur lagi besok atau minggu depan untuk melihat apa yang bertambah. Sementara itu, ini folder terbesarnya.";
+"Ukur otomatis sekali sehari" = "Ukur otomatis sekali sehari";
+"Ukur sekarang" = "Ukur sekarang";
+"Yang berkurang" = "Yang berkurang";
+"Yang bertambah" = "Yang bertambah";
+"sekarang %@" = "sekarang %@";
 
 /* App/Sources/Windows/Modules/DuplicateView.swift */
 "%d file diperiksa · %d kelompok ditemukan" = "%d file diperiksa · %d kelompok ditemukan";

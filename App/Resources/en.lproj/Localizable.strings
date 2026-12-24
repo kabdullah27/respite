@@ -101,6 +101,7 @@
 "Cari file besar yang sudah lama tidak kamu buka." = "Find large files you haven't opened in a long time.";
 "Cari file yang sama persis tapi tersimpan lebih dari sekali." = "Find identical files that are saved more than once.";
 "Cari foto yang hampir sama, misalnya hasil jepret beruntun atau hasil edit." = "Find photos that look almost the same, like burst shots or edited copies.";
+"Cari tahu apa yang memenuhi disk." = "Find out what is filling your disk.";
 "Cari tahu penyebab Mac lambat." = "Find out why your Mac is slow.";
 "Cek apakah Mac kepanasan." = "Check if your Mac is overheating.";
 "Cek apakah Mac terlalu panas sehingga sengaja diperlambat." = "Check if your Mac is so hot that it's being slowed down on purpose.";
@@ -122,12 +123,14 @@
 "Hapus file rahasia selamanya." = "Delete private files forever.";
 "Hapus file rahasia tanpa lewat Trash. Hati-hati: tidak bisa dibatalkan." = "Delete private files without going through the Trash. Careful: this can't be undone.";
 "Hapus file sementara (cache dan log) yang aman dibuang. Aplikasi akan membuatnya lagi saat perlu." = "Delete temporary files (caches and logs) that are safe to remove. Apps will make them again when needed.";
+"Kenapa Disk Penuh?" = "Why Is My Disk Full?";
 "Kenapa Mac Lambat?" = "Why Is My Mac Slow?";
 "Kondisi Mac kamu dan cara cepat membersihkannya." = "How your Mac is doing, and a quick way to clean it up.";
 "Kunci keyboard saat dibersihkan." = "Lock the keyboard while you clean it.";
 "Lihat apa yang membuat Mac lambat sekarang, dijelaskan dengan bahasa sederhana." = "See what's slowing your Mac down right now, explained in plain words.";
 "Lihat aplikasi yang paling banyak memakai memori dan tenaga prosesor, lalu tutup bila perlu." = "See which apps use the most memory and processor power, and quit them if needed.";
 "Lihat dan tutup aplikasi yang berat." = "See and quit heavy apps.";
+"Lihat folder yang ukurannya bertambah sejak kemarin, minggu lalu, atau bulan lalu." = "See which folders grew since yesterday, last week, or last month.";
 "Lihat server DNS & bersihkan cache DNS." = "See DNS servers and clear the DNS cache.";
 "Lihat server DNS yang dipakai Mac dan bersihkan cache DNS kalau situs tidak bisa dibuka." = "See which DNS servers your Mac uses, and clear the DNS cache when websites won't open.";
 "Matikan keyboard sebentar supaya aman saat dilap atau dibersihkan." = "Turn off the keyboard for a moment so it's safe to wipe or clean.";
@@ -381,6 +384,46 @@
 "Skor kesehatan %d dari 100" = "Health score %d of 100";
 "Tidak ada masalah yang terlihat. Mac kamu berjalan normal." = "No problems found. Your Mac is running normally.";
 "Yang kami temukan" = "What we found";
+
+/* App/Sources/Windows/Modules/DiskGrowthModel.swift */
+"Disk hampir penuh" = "Disk is almost full";
+"Folder utama kamu" = "Your home folder";
+"Sisa %1$@. Yang paling bertambah: %2$@ (+%3$@). Buka Respite → Kenapa Disk Penuh? untuk melihatnya." = "%1$@ left. Grew the most: %2$@ (+%3$@). Open Respite → Why Is My Disk Full? to take a look.";
+"Sisa %@. Buka Respite → Kenapa Disk Penuh? untuk melihat penyebabnya." = "%@ left. Open Respite → Why Is My Disk Full? to see the cause.";
+
+/* App/Sources/Windows/Modules/DiskGrowthView.swift */
+"%@ folder dicek. Kamu boleh pindah ke alat lain." = "%@ folders checked. You can switch to another tool.";
+"%@ lagi terpakai di luar folder yang diukur: sistem macOS, snapshot Time Machine, dan folder yang tidak bisa dibaca." = "Another %@ is used outside the measured folders: macOS itself, Time Machine snapshots, and folders that can't be read.";
+"%@ lainnya berkurang di luar folder yang diukur, misalnya file sistem atau snapshot Time Machine." = "Another %@ was freed outside the measured folders, such as system files or Time Machine snapshots.";
+"%@ lainnya bertambah di luar folder yang diukur, misalnya file sistem atau snapshot Time Machine." = "Another %@ grew outside the measured folders, such as system files or Time Machine snapshots.";
+"%d folder tidak bisa dibaca dan dilewati. Sebagian memang dikunci macOS; sisanya terbuka kalau File Access diizinkan." = "%d folders couldn't be read and were skipped. Some are always locked by macOS; the rest open up once File Access is allowed.";
+"Bandingkan dengan" = "Compare with";
+"Berjalan pelan di belakang selama Respite terbuka. Butuh izin File Access, dan berhenti sementara saat Mode Daya Rendah." = "Runs quietly in the background while Respite is open. Needs File Access, and pauses in Low Power Mode.";
+"Buka alat yang bisa membersihkan ini" = "Open the tool that can clean this";
+"Cari tahu apa yang memenuhi disk" = "Find out what is filling your disk";
+"Catatan harian disimpan 14 hari, lalu satu per minggu sampai 90 hari. Semuanya hanya di Mac ini." = "Daily records are kept for 14 days, then one per week for up to 90 days. Everything stays on this Mac.";
+"Catatan pertama tersimpan" = "First record saved";
+"Dibandingkan dengan catatan %@." = "Compared with the record from %@.";
+"Folder terbesar saat ini" = "Largest folders right now";
+"Hanya membaca ukuran. Tidak ada yang dihapus, dan catatannya tetap di Mac kamu." = "Only reads sizes. Nothing is deleted, and the records stay on your Mac.";
+"Hasil pertama langsung menunjukkan folder terbesar." = "The first result shows your largest folders right away.";
+"Ingatkan saya kalau disk hampir penuh" = "Remind me when the disk is almost full";
+"Izinkan File Access supaya folder seperti Foto, Pesan, dan data aplikasi ikut diukur." = "Allow File Access so folders like Photos, Messages, and app data are measured too.";
+"Maksimal satu notifikasi sehari. Tidak ada yang dihapus otomatis." = "At most one notification a day. Nothing is deleted automatically.";
+"Mengukur folder…" = "Measuring folders…";
+"Pemakaian disk berkurang %@" = "Disk usage shrank by %@";
+"Pemakaian disk bertambah %@" = "Disk usage grew by %@";
+"Pemakaian disk hampir tidak berubah" = "Disk usage barely changed";
+"Perubahan di bawah 200 MB tidak ditampilkan. Ukuran yang dipakai adalah ruang disk sebenarnya, jadi file iCloud yang belum diunduh tidak dihitung." = "Changes under 200 MB aren't shown. Sizes are actual disk space used, so iCloud files that aren't downloaded don't count.";
+"Setelah itu ukurannya dicatat tiap hari, jadi kelihatan apa yang bertambah." = "After that, sizes are recorded daily so you can see what grew.";
+"Terakhir diukur %@" = "Last measured %@";
+"Ukur lagi" = "Measure Again";
+"Ukur lagi besok atau minggu depan untuk melihat apa yang bertambah. Sementara itu, ini folder terbesarnya." = "Measure again tomorrow or next week to see what grew. Meanwhile, here are your largest folders.";
+"Ukur otomatis sekali sehari" = "Measure automatically once a day";
+"Ukur sekarang" = "Measure Now";
+"Yang berkurang" = "What shrank";
+"Yang bertambah" = "What grew";
+"sekarang %@" = "now %@";
 
 /* App/Sources/Windows/Modules/DuplicateView.swift */
 "%d file diperiksa · %d kelompok ditemukan" = "%d files checked · %d groups found";

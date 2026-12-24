@@ -31,6 +31,7 @@ enum Module: String, CaseIterable, Identifiable {
     case browserCleaner
     // Cek Kondisi Mac
     case diagnostic
+    case diskGrowth
     case memoryMonitor
     case thermalDetector
     case batteryHealth
@@ -49,7 +50,7 @@ enum Module: String, CaseIterable, Identifiable {
 
     var section: ModuleSection {
         switch self {
-        case .home, .diagnostic, .memoryMonitor, .thermalDetector, .batteryHealth, .ssdHealth:
+        case .home, .diagnostic, .diskGrowth, .memoryMonitor, .thermalDetector, .batteryHealth, .ssdHealth:
             return .monitoring
         case .smartScan, .largeOldFiles, .duplicateFinder, .similarPhotos, .appUninstaller, .browserCleaner:
             return .cleaning
@@ -71,6 +72,7 @@ enum Module: String, CaseIterable, Identifiable {
         case .appUninstaller: return NSLocalizedString("Hapus Aplikasi", comment: "")
         case .browserCleaner: return NSLocalizedString("Data Browser", comment: "")
         case .diagnostic: return NSLocalizedString("Kenapa Mac Lambat?", comment: "")
+        case .diskGrowth: return NSLocalizedString("Kenapa Disk Penuh?", comment: "")
         case .memoryMonitor: return NSLocalizedString("Aplikasi Berat", comment: "")
         case .thermalDetector: return NSLocalizedString("Suhu Mac", comment: "")
         case .batteryHealth: return NSLocalizedString("Baterai", comment: "")
@@ -96,6 +98,7 @@ enum Module: String, CaseIterable, Identifiable {
         case .largeOldFiles: return "doc.zipper"
         case .memoryMonitor: return "speedometer"
         case .diagnostic: return "questionmark.circle"
+        case .diskGrowth: return "chart.bar.xaxis"
         case .thermalDetector: return "thermometer.medium"
         case .devCacheCleanup: return "hammer"
         case .shredder: return "flame"
@@ -130,6 +133,8 @@ enum Module: String, CaseIterable, Identifiable {
             return NSLocalizedString("Hapus cache, riwayat, atau cookie browser kamu.", comment: "")
         case .diagnostic:
             return NSLocalizedString("Lihat apa yang membuat Mac lambat sekarang, dijelaskan dengan bahasa sederhana.", comment: "")
+        case .diskGrowth:
+            return NSLocalizedString("Lihat folder yang ukurannya bertambah sejak kemarin, minggu lalu, atau bulan lalu.", comment: "")
         case .memoryMonitor:
             return NSLocalizedString("Lihat aplikasi yang paling banyak memakai memori dan tenaga prosesor, lalu tutup bila perlu.", comment: "")
         case .thermalDetector:
@@ -169,6 +174,7 @@ enum Module: String, CaseIterable, Identifiable {
         case .largeOldFiles: return .indigo
         case .memoryMonitor: return .blue
         case .diagnostic: return .purple
+        case .diskGrowth: return .orange
         case .thermalDetector: return .orange
         case .devCacheCleanup: return Color(red: 0.55, green: 0.40, blue: 0.20)
         case .shredder: return .red
@@ -195,6 +201,7 @@ enum Module: String, CaseIterable, Identifiable {
         case .appUninstaller: return NSLocalizedString("Hapus aplikasi sampai ke sisa-sisanya.", comment: "")
         case .browserCleaner: return NSLocalizedString("Bersihkan cache dan riwayat browser.", comment: "")
         case .diagnostic: return NSLocalizedString("Cari tahu penyebab Mac lambat.", comment: "")
+        case .diskGrowth: return NSLocalizedString("Cari tahu apa yang memenuhi disk.", comment: "")
         case .memoryMonitor: return NSLocalizedString("Lihat dan tutup aplikasi yang berat.", comment: "")
         case .thermalDetector: return NSLocalizedString("Cek apakah Mac kepanasan.", comment: "")
         case .batteryHealth: return NSLocalizedString("Cek kesehatan baterai.", comment: "")

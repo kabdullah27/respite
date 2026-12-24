@@ -41,6 +41,7 @@
 		A6B80A20C933BED236585889 /* UninstallerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7638F08722B963BE77C58B5E /* UninstallerModel.swift */; };
 		ACADE7860DFD7E68D5E75E21 /* DevCacheModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E551325EB257DD7C54F5FD9 /* DevCacheModel.swift */; };
 		ACCD86DAA844DDB25875A970 /* DevCacheView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF953ACA946A6B543866654 /* DevCacheView.swift */; };
+		B25C41AE1CB429A4F597795B /* DiskGrowthModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6234E5B22BAAF410385F1CE /* DiskGrowthModel.swift */; };
 		C75CB0C75B9DA4F39564521B /* BrowserCleanerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01310EC59B5857C7F0D2487 /* BrowserCleanerModel.swift */; };
 		CD7D2C87CEC397E8FD22D4E6 /* AppUninstallerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3459BA77C7295ED8EB809023 /* AppUninstallerView.swift */; };
 		D59458F4A7C492F22F48821D /* DNSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE81172574FB412C61AE77B /* DNSView.swift */; };
@@ -49,6 +50,7 @@
 		D9C235302A908C9A3ABF6C5C /* ToolPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 611A908ADD8CFA4EE54847E5 /* ToolPage.swift */; };
 		DA631F52278FA113E1A0864B /* LargeFilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12438B60A2B9AF0E144BE3AE /* LargeFilesView.swift */; };
 		DD026E7961B688AE59E9969C /* SimilarPhotosModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC18C631D631F9D7FBC80610 /* SimilarPhotosModel.swift */; };
+		E0A09B7706457A701FC47CE2 /* DiskGrowthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB5C72E077A8ABCBF948CAD3 /* DiskGrowthView.swift */; };
 		E6A5CF28E184AC5902EA85AB /* PermanentDeleteConfirmSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638FBCB3DA7015FDA020309F /* PermanentDeleteConfirmSheet.swift */; };
 		E6B041B6A713FB13DC63E84D /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 3A16443CD16C1B253C7C59A3 /* AppIcon.icns */; };
 		E7142A50BD8EAA0473C0E44E /* ThermalDetectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB0E47F294C94066020B108 /* ThermalDetectorView.swift */; };
@@ -112,11 +114,13 @@
 		A045F3D361E153D8699A81A5 /* SimilarPhotosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimilarPhotosView.swift; sourceTree = "<group>"; };
 		A134916F63B35E77C19BE0AC /* RespiteCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = RespiteCore; path = RespiteCore; sourceTree = SOURCE_ROOT; };
 		A2D7C63D3A7DFAE71935F8FE /* DuplicateModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuplicateModel.swift; sourceTree = "<group>"; };
+		A6234E5B22BAAF410385F1CE /* DiskGrowthModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskGrowthModel.swift; sourceTree = "<group>"; };
 		AD07815E2B75B7DD14E451B9 /* Respite.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Respite.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AF57CD955B0BAD75A2554FAF /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		B64EB6055CFA75C9BF679CD6 /* DiagnosticView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticView.swift; sourceTree = "<group>"; };
 		C1D353A3A9FE2DC470E548BA /* RespiteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RespiteApp.swift; sourceTree = "<group>"; };
 		C51429290F5AF8E1E3C52296 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
+		CB5C72E077A8ABCBF948CAD3 /* DiskGrowthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskGrowthView.swift; sourceTree = "<group>"; };
 		DC18C631D631F9D7FBC80610 /* SimilarPhotosModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimilarPhotosModel.swift; sourceTree = "<group>"; };
 		E143D24621B16A607580DDB4 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		E6D8D8FDFA0440F5AD84546D /* RespiteUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RespiteUITests.swift; sourceTree = "<group>"; };
@@ -229,6 +233,8 @@
 				3E551325EB257DD7C54F5FD9 /* DevCacheModel.swift */,
 				6BF953ACA946A6B543866654 /* DevCacheView.swift */,
 				B64EB6055CFA75C9BF679CD6 /* DiagnosticView.swift */,
+				A6234E5B22BAAF410385F1CE /* DiskGrowthModel.swift */,
+				CB5C72E077A8ABCBF948CAD3 /* DiskGrowthView.swift */,
 				0EE81172574FB412C61AE77B /* DNSView.swift */,
 				A2D7C63D3A7DFAE71935F8FE /* DuplicateModel.swift */,
 				0A0A5896F2C85DD9797C6434 /* DuplicateView.swift */,
@@ -397,6 +403,8 @@
 				ACADE7860DFD7E68D5E75E21 /* DevCacheModel.swift in Sources */,
 				ACCD86DAA844DDB25875A970 /* DevCacheView.swift in Sources */,
 				89CF1EAC8CC55332CAFB789B /* DiagnosticView.swift in Sources */,
+				B25C41AE1CB429A4F597795B /* DiskGrowthModel.swift in Sources */,
+				E0A09B7706457A701FC47CE2 /* DiskGrowthView.swift in Sources */,
 				5E73952ABFAE9B76A2DC776E /* DonationConfig.swift in Sources */,
 				FD29D96942E44E93953EF771 /* DuplicateModel.swift in Sources */,
 				43B95DEC8297DF6FE439294F /* DuplicateView.swift in Sources */,

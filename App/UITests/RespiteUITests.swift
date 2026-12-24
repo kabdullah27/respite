@@ -76,11 +76,24 @@ final class RespiteUITests: XCTestCase {
         add(shot)
     }
 
-    /// About window via chip versi "1.3" di sidebar (menu bar API XCUITest
+    /// Tanpa catatan → kartu mulai. Folder catatan dialihkan supaya tidak
+    /// membaca / menulis catatan asli user; pengukuran tidak dijalankan.
+    func testDiskGrowthPage() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-app.respite.diskGrowth.directory", "/tmp/respite-uitest-\(UUID().uuidString)"]
+        app.launch()
+        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 20))
+        let row = app.staticTexts["Why Is My Disk Full?"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 8), "menu di sidebar")
+        row.click()
+        XCTAssertTrue(app.buttons["Measure Now"].waitForExistence(timeout: 8), "kartu mulai")
+    }
+
+    /// About window via chip versi "1.4" di sidebar (menu bar API XCUITest
     /// di macOS ini flaky — jalur chip mengetes flow yang sama).
     func testAboutWindow() throws {
         let app = launchAndWait()
-        let chip = app.buttons["1.3"].firstMatch
+        let chip = app.buttons["1.4"].firstMatch
         XCTAssertTrue(chip.waitForExistence(timeout: 8), "chip versi di sidebar")
         chip.click()
 

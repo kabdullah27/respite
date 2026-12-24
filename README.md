@@ -32,6 +32,7 @@ Every tool works the same way: a short explanation, one **Start Scan** button, a
 **Check Your Mac**
 
 - **Why Is My Mac Slow?** — a plain-language status, what was found, and a button that takes you straight to the fix.
+- **Why Is My Disk Full?** — shows which folders grew since yesterday, last week, or last month, with a button to the tool that can clean them. Can warn you before the disk fills up. Sizes only, kept on your Mac.
 - **Heavy Apps** — the apps using the most memory and processor power, with Quit and Force Quit, plus "refresh without restarting".
 - **Mac Temperature** and **Battery** — measured, not guessed.
 - **SSD Life** — how much of your SSD's rated life is left, how much has been written to it, and any signs of failure. No password needed.
