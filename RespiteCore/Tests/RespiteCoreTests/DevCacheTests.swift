@@ -83,7 +83,11 @@ final class DevCacheTests: XCTestCase {
             nodePaths: [],
             composerPaths: [],
             goPaths: [],
-            rustPaths: []
+            rustPaths: [],
+            pythonPaths: [],
+            flutterPaths: [],
+            gradlePaths: [],
+            odooPaths: []
         )
         // Belum bikin filenya → semua false dulu.
         XCTAssertTrue(tools.allSatisfy { !$0.isInstalled })
@@ -100,7 +104,11 @@ final class DevCacheTests: XCTestCase {
             nodePaths: [],
             composerPaths: [],
             goPaths: [],
-            rustPaths: []
+            rustPaths: [],
+            pythonPaths: [],
+            flutterPaths: [],
+            gradlePaths: [],
+            odooPaths: []
         )
         XCTAssertTrue(recheck.first { $0.kind == .homebrew }?.isInstalled ?? false)
         XCTAssertFalse(recheck.first { $0.kind == .docker }?.isInstalled ?? true)

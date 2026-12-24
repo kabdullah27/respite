@@ -14,6 +14,30 @@ public struct DevCacheTarget: Identifiable, Sendable, Equatable {
         case goModCache
         case cargoRegistry
         case cargoGitCache
+        /// Seluruh `target/` project Rust (direkomendasikan kalau project
+        /// sudah lama tidak di-build).
+        case rustTarget
+        /// Build lama di `target/` yang sudah digantikan salinan lebih baru —
+        /// build terakhir tetap utuh (`partialItems`).
+        case rustOldBuilds
+        /// Toolchain rustup yang tidak dipakai project mana pun.
+        case rustToolchain
+        case gradleCache
+        /// Distribusi Gradle lama di ~/.gradle/wrapper/dists (per versi).
+        case gradleWrapper
+        case mavenRepo
+        case npmCache
+        case yarnCache
+        case bunCache
+        case pubCache
+        case pipCache
+        case uvCache
+        /// Virtualenv Python (folder berisi pyvenv.cfg) di folder project.
+        case pythonVenv
+        /// File sesi login Odoo lokal (`<data_dir>/sessions`).
+        case odooSessions
+        /// Filestore Odoo yang databasenya sudah di-drop.
+        case odooFilestore
         /// Log aplikasi AI lokal (Ollama, LM Studio) — LOG doang,
         /// model (GB-an, mahal diunduh ulang) TIDAK PERNAH jadi target.
         case aiLogs
@@ -27,6 +51,9 @@ public struct DevCacheTarget: Identifiable, Sendable, Equatable {
     public let sizeBytes: Int64
     public let lastModified: Date
     public let isSelectedByDefault: Bool
+    /// Kalau tidak kosong: yang dibersihkan HANYA item ini (di dalam `url`),
+    /// bukan seluruh folder — dipakai `rustOldBuilds`.
+    public let partialItems: [URL]
 
     public init(
         kind: Kind,
@@ -34,7 +61,8 @@ public struct DevCacheTarget: Identifiable, Sendable, Equatable {
         title: String,
         sizeBytes: Int64,
         lastModified: Date,
-        isSelectedByDefault: Bool
+        isSelectedByDefault: Bool,
+        partialItems: [URL] = []
     ) {
         self.id = UUID()
         self.kind = kind
@@ -43,6 +71,7 @@ public struct DevCacheTarget: Identifiable, Sendable, Equatable {
         self.sizeBytes = sizeBytes
         self.lastModified = lastModified
         self.isSelectedByDefault = isSelectedByDefault
+        self.partialItems = partialItems
     }
 }
 
@@ -56,7 +85,7 @@ public enum DevCacheEvent: Sendable {
 public enum DevTools {
     public struct Tool: Identifiable, Sendable, Equatable {
         public enum Kind: String, Sendable, Equatable {
-            case xcode, homebrew, docker, node, composer, go, rust
+            case xcode, homebrew, docker, node, composer, go, rust, python, flutter, gradle, odoo
         }
 
         public let kind: Kind
@@ -101,7 +130,23 @@ public enum DevTools {
             FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".cargo/bin/cargo"),
             URL(fileURLWithPath: "/opt/homebrew/bin/cargo"),
             FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".cargo/registry"),
-        ]
+        ],
+        pythonPaths: [URL] = [
+            URL(fileURLWithPath: "/opt/homebrew/bin/python3"),
+            URL(fileURLWithPath: "/usr/local/bin/python3"),
+            FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/pip"),
+            FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".cache/uv"),
+        ],
+        flutterPaths: [URL] = [
+            FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".pub-cache"),
+            URL(fileURLWithPath: "/opt/homebrew/bin/flutter"),
+        ],
+        gradlePaths: [URL] = [
+            FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".gradle"),
+            FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".m2"),
+        ],
+        odooPaths: [URL] = OdooData.configFiles(home: FileManager.default.homeDirectoryForCurrentUser)
+            + OdooData.dataDirs()
     ) -> [Tool] {
         func installed(_ paths: [URL]) -> Bool {
             paths.contains { FileManager.default.fileExists(atPath: $0.path) }
@@ -114,6 +159,10 @@ public enum DevTools {
             Tool(kind: .composer, isInstalled: installed(composerPaths)),
             Tool(kind: .go, isInstalled: installed(goPaths)),
             Tool(kind: .rust, isInstalled: installed(rustPaths)),
+            Tool(kind: .python, isInstalled: installed(pythonPaths)),
+            Tool(kind: .flutter, isInstalled: installed(flutterPaths)),
+            Tool(kind: .gradle, isInstalled: installed(gradlePaths)),
+            Tool(kind: .odoo, isInstalled: installed(odooPaths)),
         ]
     }
 }
@@ -128,8 +177,17 @@ public struct DevCacheScanner {
         public var cocoapodsCache: URL?
         public var spmCache: URL?
         public var homebrewCache: URL?
-        /// Folder project yang user pilih buat dicari node_modules-nya.
+        /// Folder project pilihan user — dicari node_modules DAN `target/` Rust.
         public var nodeModulesSearchRoots: [URL]
+        /// ~/.rustup — toolchain yang tidak dipakai project mana pun.
+        public var rustupHome: URL?
+        /// Cache satu-folder lain (Gradle, npm, Bun, pip, …).
+        public var simpleCaches: [(kind: DevCacheTarget.Kind, title: String, url: URL)] = []
+        /// ~/.gradle/wrapper/dists — tiap versi Gradle jadi item sendiri.
+        public var gradleWrapperDists: URL?
+        /// data_dir Odoo + daftar database yang masih ada (nil = tak bisa dicek).
+        public var odooDataDirs: [URL] = []
+        public var odooDatabases: (@Sendable () -> Set<String>?)?
         public var composerCache: URL?
         public var goBuildCache: URL?
         public var goModCache: URL?
@@ -152,8 +210,18 @@ public struct DevCacheScanner {
             goModCache: URL? = nil,
             cargoRegistry: URL? = nil,
             cargoGitCache: URL? = nil,
+            rustupHome: URL? = nil,
+            simpleCaches: [(kind: DevCacheTarget.Kind, title: String, url: URL)] = [],
+            gradleWrapperDists: URL? = nil,
+            odooDataDirs: [URL] = [],
+            odooDatabases: (@Sendable () -> Set<String>?)? = nil,
             aiLogsRoots: [(title: String, url: URL)] = []
         ) {
+            self.rustupHome = rustupHome
+            self.simpleCaches = simpleCaches
+            self.gradleWrapperDists = gradleWrapperDists
+            self.odooDataDirs = odooDataDirs
+            self.odooDatabases = odooDatabases
             self.derivedData = derivedData
             self.archives = archives
             self.cocoapodsCache = cocoapodsCache
@@ -186,6 +254,20 @@ public struct DevCacheScanner {
                 goModCache: home.appendingPathComponent("go/pkg/mod"),
                 cargoRegistry: home.appendingPathComponent(".cargo/registry"),
                 cargoGitCache: home.appendingPathComponent(".cargo/git"),
+                rustupHome: home.appendingPathComponent(".rustup"),
+                simpleCaches: [
+                    (.gradleCache, "Gradle", home.appendingPathComponent(".gradle/caches")),
+                    (.mavenRepo, "Maven", home.appendingPathComponent(".m2/repository")),
+                    (.npmCache, "npm", home.appendingPathComponent(".npm/_cacache")),
+                    (.yarnCache, "Yarn", caches.appendingPathComponent("Yarn")),
+                    (.bunCache, "Bun", home.appendingPathComponent(".bun/install/cache")),
+                    (.pubCache, "Flutter / Dart (pub)", home.appendingPathComponent(".pub-cache")),
+                    (.pipCache, "pip", caches.appendingPathComponent("pip")),
+                    (.uvCache, "uv", home.appendingPathComponent(".cache/uv")),
+                ],
+                gradleWrapperDists: home.appendingPathComponent(".gradle/wrapper/dists"),
+                odooDataDirs: OdooData.dataDirs(home: home),
+                odooDatabases: { OdooData.existingDatabases(connection: OdooData.connection(home: home)) },
                 aiLogsRoots: [
                     ("Ollama — log", home.appendingPathComponent(".ollama/logs")),
                     ("Ollama — log", home.appendingPathComponent("Library/Logs/Ollama")),
@@ -247,12 +329,58 @@ public struct DevCacheScanner {
                     Job(url: roots.cargoRegistry, kind: .cargoRegistry, recencyDays: recencyDays, titleOverride: "Cargo — registry"),
                     Job(url: roots.cargoGitCache, kind: .cargoGitCache, recencyDays: recencyDays, titleOverride: "Cargo — dependensi git"),
                 ])
-                // node_modules: cuma di folder yang user pilih (TRD §4.6 —
-                // jangan full-disk otomatis), jangan turun ke dalam
-                // node_modules lain (nested).
+                // node_modules + target/ Rust: cuma di folder yang user pilih
+                // (TRD §4.6 — jangan full-disk otomatis), jangan turun ke
+                // dalam node_modules lain (nested).
+                var rustTargets: [URL] = []
                 for searchRoot in roots.nodeModulesSearchRoots {
-                    for found in findNodeModules(under: searchRoot) {
-                        jobs.append(Job(url: found, kind: .nodeModules, recencyDays: recencyDays, titleOverride: nil))
+                    let found = findProjectArtifacts(under: searchRoot)
+                    for url in found.nodeModules {
+                        jobs.append(Job(url: url, kind: .nodeModules, recencyDays: recencyDays, titleOverride: nil))
+                    }
+                    for url in found.venvs {
+                        // "proyek/.venv" → judul "proyek (.venv)".
+                        let title = "\(url.deletingLastPathComponent().lastPathComponent) (\(url.lastPathComponent))"
+                        jobs.append(Job(url: url, kind: .pythonVenv, recencyDays: recencyDays, titleOverride: title))
+                    }
+                    rustTargets += RustBuildCache.findTargets(under: searchRoot)
+                }
+                // Cache satu-folder lain (Gradle, Maven, npm, Yarn, Bun, pub, pip, uv).
+                for cache in roots.simpleCaches {
+                    jobs.append(Job(url: cache.url, kind: cache.kind, recencyDays: recencyDays, titleOverride: cache.title))
+                }
+                // Distribusi Gradle: tiap versi terpisah — yang lama bisa dibuang
+                // tanpa mengganggu versi yang masih dipakai project.
+                if let dists = roots.gradleWrapperDists {
+                    for child in topLevelChildren(dists) {
+                        jobs.append(Job(url: child, kind: .gradleWrapper, recencyDays: recencyDays, titleOverride: nil))
+                    }
+                }
+                // Odoo: sesi selalu boleh; filestore HANYA kalau databasenya
+                // terbukti sudah tidak ada di PostgreSQL.
+                if !roots.odooDataDirs.isEmpty {
+                    let databases = roots.odooDatabases?()
+                    for dataDir in roots.odooDataDirs {
+                        jobs.append(Job(
+                            url: dataDir.appendingPathComponent("sessions"),
+                            kind: .odooSessions, recencyDays: recencyDays, titleOverride: "Odoo"
+                        ))
+                        for filestore in OdooData.orphanedFilestores(in: dataDir, databases: databases) {
+                            jobs.append(Job(url: filestore, kind: .odooFilestore, recencyDays: recencyDays, titleOverride: nil))
+                        }
+                    }
+                }
+                for target in Set(rustTargets.map(\.standardizedFileURL)).sorted(by: { $0.path < $1.path }) {
+                    jobs.append(Job(url: target, kind: .rustTarget, recencyDays: recencyDays, titleOverride: nil))
+                }
+                // Toolchain yang tidak dikunci project mana pun & bukan default.
+                if let rustupHome = roots.rustupHome {
+                    let pins = rustTargets.compactMap { target -> (project: String, channel: String)? in
+                        RustBuildCache.pinnedChannel(projectDir: target.deletingLastPathComponent())
+                            .map { (RustBuildCache.projectName(of: target), $0) }
+                    }
+                    for toolchain in RustBuildCache.toolchains(rustupHome: rustupHome, pins: pins) where !toolchain.isInUse {
+                        jobs.append(Job(url: toolchain.url, kind: .rustToolchain, recencyDays: recencyDays, titleOverride: toolchain.name))
                     }
                 }
                 // Log aplikasi AI lokal — LOG saja, model tidak pernah disentuh.
@@ -263,21 +391,22 @@ public struct DevCacheScanner {
                 // Bounded pool: deep size tiap target = IO-bound, paralel
                 // lumayan ngejar DerivedData/SPM yang isinya ratusan ribu file.
                 let workers = max(2, ProcessInfo.processInfo.activeProcessorCount)
-                var measured = [Int: DevCacheTarget?]()
+                var measured = [Int: [DevCacheTarget]]()
                 var nextIndex = 0
-                await withTaskGroup(of: (Int, DevCacheTarget?).self) { group in
+                await withTaskGroup(of: (Int, [DevCacheTarget]).self) { group in
                     while nextIndex < jobs.count && nextIndex < workers {
                         let index = nextIndex
                         let job = jobs[index]
-                        group.addTask { (index, self.measure(job.url, kind: job.kind, recencyDays: job.recencyDays, titleOverride: job.titleOverride)) }
+                        group.addTask { (index, self.evaluate(job.url, kind: job.kind, recencyDays: job.recencyDays, titleOverride: job.titleOverride)) }
                         nextIndex += 1
                     }
-                    while let (index, target) = await group.next() {
-                        measured[index] = target
+                    while let (index, targets) = await group.next() {
+                        measured[index] = targets
+                        if Task.isCancelled { group.cancelAll(); continue }
                         if nextIndex < jobs.count {
                             let index2 = nextIndex
                             let job2 = jobs[index2]
-                            group.addTask { (index2, self.measure(job2.url, kind: job2.kind, recencyDays: job2.recencyDays, titleOverride: job2.titleOverride)) }
+                            group.addTask { (index2, self.evaluate(job2.url, kind: job2.kind, recencyDays: job2.recencyDays, titleOverride: job2.titleOverride)) }
                             nextIndex += 1
                         }
                     }
@@ -287,10 +416,11 @@ public struct DevCacheScanner {
                 var totalBytes: Int64 = 0
                 for index in jobs.indices {
                     if Task.isCancelled { break }
-                    guard let target = measured[index] ?? nil else { continue }
-                    count += 1
-                    totalBytes += target.sizeBytes
-                    continuation.yield(.found(target))
+                    for target in measured[index] ?? [] {
+                        count += 1
+                        totalBytes += target.sizeBytes
+                        continuation.yield(.found(target))
+                    }
                 }
 
                 continuation.yield(.finished(count: count, totalBytes: totalBytes))
@@ -322,10 +452,63 @@ public struct DevCacheScanner {
         return children.filter { !whitelist.isExcluded($0) }
     }
 
+    /// Ditampilkan tapi tidak pernah dicentang otomatis.
+    static let neverPreselectedKinds: Set<DevCacheTarget.Kind> = [.rustToolchain, .pythonVenv]
+
     /// Cache murni yang murah dibangun ulang — selalu masuk rekomendasi.
     static let alwaysRecommendedKinds: Set<DevCacheTarget.Kind> = [
         .cocoapodsCache, .spmCache, .homebrewCache, .goBuildCache, .aiLogs,
+        // Cache unduhan murni — diisi ulang otomatis oleh tool-nya.
+        .npmCache, .yarnCache, .bunCache, .pipCache,
+        // Sesi login Odoo lokal & filestore database yang sudah di-drop.
+        .odooSessions, .odooFilestore,
     ]
+
+    /// Satu job → 0, 1, atau 2 target (Rust `target/` bisa menghasilkan
+    /// "build lama" + "seluruh folder").
+    private func evaluate(
+        _ url: URL?,
+        kind: DevCacheTarget.Kind,
+        recencyDays: Int,
+        titleOverride: String?
+    ) -> [DevCacheTarget] {
+        guard kind == .rustTarget else {
+            return measure(url, kind: kind, recencyDays: recencyDays, titleOverride: titleOverride).map { [$0] } ?? []
+        }
+        guard let url,
+              !whitelist.isExcluded(url),
+              !ProtectedList.isProtected(url) else { return [] }
+        return Self.rustTargets(for: url, analysis: RustBuildCache.analyze(url))
+    }
+
+    /// Pure (diuji): project tidak aktif → seluruh `target/` direkomendasikan;
+    /// project aktif → yang direkomendasikan hanya build lama, seluruh folder
+    /// tetap ditawarkan tapi tidak dicentang.
+    static func rustTargets(for url: URL, analysis: RustBuildCache.Analysis) -> [DevCacheTarget] {
+        guard analysis.totalBytes > 0 else { return [] }
+        let project = RustBuildCache.projectName(of: url)
+        var results: [DevCacheTarget] = []
+        if !analysis.isInactive, analysis.staleBytes > 0 {
+            results.append(DevCacheTarget(
+                kind: .rustOldBuilds,
+                url: url,
+                title: project,
+                sizeBytes: analysis.staleBytes,
+                lastModified: analysis.lastBuild,
+                isSelectedByDefault: true,
+                partialItems: analysis.staleItems
+            ))
+        }
+        results.append(DevCacheTarget(
+            kind: .rustTarget,
+            url: url,
+            title: project,
+            sizeBytes: analysis.totalBytes,
+            lastModified: analysis.lastBuild,
+            isSelectedByDefault: analysis.isInactive
+        ))
+        return results
+    }
 
     private func measure(
         _ url: URL?,
@@ -343,7 +526,13 @@ public struct DevCacheScanner {
         // Recency Guard cuma buat yang mahal kalau masih aktif dipakai:
         // DerivedData project aktif, arsip, node_modules, dan cache
         // dependensi yang harus diunduh ulang (Go mod / Cargo / Composer).
-        let isSelectedByDefault = Self.alwaysRecommendedKinds.contains(kind)
+        // Toolchain mahal diunduh ulang (±1 GB) & bisa dipakai lewat +nama →
+        // tidak pernah dicentang otomatis.
+        // Virtualenv: dipakai tidak mengubah tanggal file-nya (tanggal = saat
+        // instal), dan bisa berisi paket yang dipasang manual.
+        let isSelectedByDefault = Self.neverPreselectedKinds.contains(kind)
+            ? false
+            : Self.alwaysRecommendedKinds.contains(kind)
             ? true
             : RecencyGuard.shouldSelectByDefault(
                 lastModified: measured.lastModified, days: recencyDays
@@ -366,25 +555,36 @@ public struct DevCacheScanner {
         )
     }
 
-    /// Cari folder node_modules maksimal 4 level — tidak turun ke dalam
-    /// node_modules (nested), skip folder hidden biar cepat.
-    private func findNodeModules(under root: URL, depth: Int = 0) -> [URL] {
-        guard depth <= 4 else { return [] }
-        guard let children = try? FileManager.default.contentsOfDirectory(
-            at: root,
-            includingPropertiesForKeys: [.isDirectoryKey],
-            options: [.skipsHiddenFiles]
-        ) else { return [] }
-
-        var results: [URL] = []
-        for child in children {
-            guard (try? child.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true else { continue }
-            if child.lastPathComponent == "node_modules" {
-                results.append(child)
-            } else if child.lastPathComponent != "Library" {
-                results += findNodeModules(under: child, depth: depth + 1)
+    /// Cari node_modules & virtualenv Python (folder berisi `pyvenv.cfg`)
+    /// maksimal 4 level. Tidak turun ke dalam keduanya, ke `target/` Cargo,
+    /// atau folder hidden (kecuali `.venv`).
+    func findProjectArtifacts(under root: URL) -> (nodeModules: [URL], venvs: [URL]) {
+        var nodeModules: [URL] = []
+        var venvs: [URL] = []
+        func walk(_ dir: URL, depth: Int) {
+            guard depth <= 4, let children = try? FileManager.default.contentsOfDirectory(
+                at: dir,
+                includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey],
+                options: []
+            ) else { return }
+            for child in children {
+                let values = try? child.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+                guard values?.isDirectory == true, values?.isSymbolicLink != true else { continue }
+                let name = child.lastPathComponent
+                if name == "node_modules" {
+                    nodeModules.append(child)
+                } else if FileManager.default.fileExists(atPath: child.appendingPathComponent("pyvenv.cfg").path) {
+                    venvs.append(child)
+                } else if name.hasPrefix(".") || name == "Library" || name.hasSuffix(".app")
+                            || RustBuildCache.isCargoTargetDir(child) {
+                    // target/ Cargo bisa berisi ratusan ribu file — jangan dijelajahi.
+                    continue
+                } else {
+                    walk(child, depth: depth + 1)
+                }
             }
         }
-        return results
+        walk(root, depth: 0)
+        return (nodeModules, venvs)
     }
 }
